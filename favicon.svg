@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <title>BenTuTu 羽毛球</title>
+  <title>Jerry.Tu 羽毛球</title>
   <rect width="64" height="64" rx="15" fill="#101218"/>
   <g transform="rotate(40 32 32)">
     <path d="M25 43 15 13Q32 5 49 13L39 43Z" fill="#e9fff5" stroke="#5af7ac" stroke-width="2" stroke-linejoin="round"/>
