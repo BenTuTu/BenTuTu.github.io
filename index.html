@@ -77,6 +77,10 @@ body:has(dialog[open]){overflow:hidden}
 #match button{border-radius:30px;color:white;min-width:36px;min-height:36px;background:#ffffff12}
 #match #strike{padding:6px 26px;background:#66fab6;color:#052317;font-weight:700;flex:auto;touch-action:manipulation}
 #match #strike:hover{background:#acffdb}
+#match #power{padding:6px 14px;flex:auto;font-weight:bold;color:#ffd070;border:1px solid #ffc34d66;touch-action:manipulation}
+#match #power:enabled{background:#ffd070;color:#231700}
+#match #power:disabled{opacity:.68}
+@media(max-width:660px){#match footer #tip{flex-basis:100%}}
 #match footer{border:none}
 #match p{font-size:13px;color:#c1d9d2;flex:3 1 235px}
 #court{position:static;display:block;width:100%;height:min(72vw,54dvh,480px);cursor:pointer;touch-action:manipulation}
@@ -123,7 +127,7 @@ body:has(dialog[open]){overflow:hidden}
 <header><strong id="gameTitle">十球挑战　<small>SMASH / 10</small></strong><button id="exitGame" aria-label="关闭游戏">×</button></header>
 <div class="scores"><span>来球 <b id="round">1/10</b></span><span>得分 <b id="points">0</b></span><span>连击 <b id="combo">0</b></span><span>最高 <b id="best">0</b></span></div>
 <canvas id="court" aria-label="羽毛球场，点击任意位置挥拍"></canvas>
-<footer><p id="tip" aria-live="polite">你是近场绿衣球员，自动跑位。球头进绿环时点击球场或按空格挥拍，正中 10 分，擦边 5 分。</p><button id="strike" autofocus>开始挑战</button></footer>
+<footer><p id="tip" aria-live="polite">球头进绿环时点击球场或按空格挥拍。连续接到两球后，点杀球或按 S 跳杀。</p><button id="strike" autofocus>开始挑战</button><button id="power" disabled>杀球 0/2</button></footer>
 </dialog>
 <script>
 const scene=document.querySelector('.hero'),canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d'),motion=document.querySelector('#motion')
@@ -245,7 +249,7 @@ new ResizeObserver(resize).observe(scene)
 resize()
 requestAnimationFrame(frame)
 </script>
-<script src="smash.js?v=12c5c97"></script>
+<script src="smash.js?v=jump1"></script>
 <script>
 if(new URLSearchParams(location.search).get('game')==='rally'){
   document.querySelector('#smash').click()
