@@ -245,5 +245,10 @@ new ResizeObserver(resize).observe(scene)
 resize()
 requestAnimationFrame(frame)
 </script>
-<script src="smash.js"></script>
+<script src="smash.js?v=12c5c97"></script>
+<script>
+if(new URLSearchParams(location.search).get('game')==='rally'){
+  document.querySelector('#smash').click()
+}
+</script>
 </html>
