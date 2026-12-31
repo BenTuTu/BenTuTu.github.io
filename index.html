@@ -68,6 +68,21 @@ section{padding-top:9cqw}h3{margin-bottom:4cqw}
 .entry{display:block}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body:has(dialog[open]){overflow:hidden}
+#match{width:min(94vw,760px);padding:0;border:1px solid #37504b;border-radius:20px;background:#0b1519;color:#edfdf7;box-shadow:0 24px 90px #000b}
+#match::backdrop{background:#020609de;backdrop-filter:blur(8px)}
+#match header,#match footer{padding:14px 4%;height:auto;gap:12px;flex-wrap:wrap}
+#match header{font:bold 16px Arial}
+#match small{color:#78ffbe;font:12px monospace}
+#match button{border-radius:30px;color:white;min-width:36px;min-height:36px;background:#ffffff12}
+#match #strike{padding:6px 26px;background:#66fab6;color:#052317;font-weight:700;flex:auto;touch-action:manipulation}
+#match #strike:hover{background:#acffdb}
+#match footer{border:none}
+#match p{font-size:13px;color:#c1d9d2;flex:3 1 235px}
+#court{position:static;display:block;width:100%;height:min(72vw,54dvh,480px);cursor:pointer;touch-action:manipulation}
+.scores{display:flex;justify-content:space-between;background:#112228;padding:10px 4%;font-size:13px;color:#b0c9c4}
+.scores b{color:white;font:700 17px monospace}
+@media(max-height:480px){#court{height:45dvh}#match header,#match footer,.scores{padding-block:5px}#match p{font-size:11px}}
 </style>
 <main>
 <div class="hero" id="home">
@@ -80,7 +95,7 @@ section{padding-top:9cqw}h3{margin-bottom:4cqw}
 <h1>BenTuTu</h1>
 <h2>Software Engineer &amp;<br><em>Badminton Enthusiast</em></h2>
 <p>Code Better. Play Harder.</p>
-<div class="buttons"><a href="#about">了解更多　↓</a><button id="smash">挥拍试试　↗</button></div>
+<div class="buttons"><a href="#about">了解更多　↓</a><button id="smash" aria-haspopup="dialog">挥拍试试　↗</button></div>
 </div>
 <a class="gear" href="https://www.yonex.com/products/astrox-100-zz-va" target="_blank" rel="noopener">MY RACKET / ASTROX 100 ZZ VA ↗</a>
 </div>
@@ -104,10 +119,16 @@ section{padding-top:9cqw}h3{margin-bottom:4cqw}
 </div>
 <footer id="contact"><a href="https://github.com/BenTuTu" target="_blank" rel="noopener">GitHub　@BenTuTu ↗</a><a href="#home">回到顶部 ↑</a></footer>
 </main>
+<dialog id="match" aria-labelledby="gameTitle">
+<header><strong id="gameTitle">十球挑战　<small>SMASH / 10</small></strong><button id="exitGame" aria-label="关闭游戏">×</button></header>
+<div class="scores"><span>来球 <b id="round">1/10</b></span><span>得分 <b id="points">0</b></span><span>连击 <b id="combo">0</b></span><span>最高 <b id="best">0</b></span></div>
+<canvas id="court" aria-label="羽毛球场，点击任意位置挥拍"></canvas>
+<footer><p id="tip" aria-live="polite">球头进入绿环时，点击球场或按空格挥拍。正中得 10 分，擦边得 5 分。</p><button id="strike" autofocus>开始挑战</button></footer>
+</dialog>
 <script>
 const scene=document.querySelector('.hero'),canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d'),motion=document.querySelector('#motion')
 const {sin,cos,PI,pow}=Math, tau=PI*2
-let width,height,size,centerX,centerY,mobile,time=0,previous=0,hit=-2,mouseX=0,mouseY=0,paused=matchMedia('(prefers-reduced-motion: reduce)').matches
+let width,height,size,centerX,centerY,mobile,time=0,previous=0,mouseX=0,mouseY=0,paused=matchMedia('(prefers-reduced-motion: reduce)').matches
 let seed=41
 function random(){seed=seed*16807%2147483647;return seed/2147483647}
 const stars=Array.from({length:2600},()=>[random(),random(),random(),random()])
@@ -135,10 +156,10 @@ function path(points,color,weight=1){
   ctx.lineWidth=weight;ctx.strokeStyle=color;ctx.stroke()
 }
 
-function racket(swing){
+function racket(){
   ctx.save()
-  ctx.translate(252-101*swing,70+56*swing)
-  ctx.rotate(.84-.14*swing+PI)
+  ctx.translate(252,70)
+  ctx.rotate(.84+PI)
   if(racketImage.complete&&racketImage.naturalWidth){
     ctx.drawImage(racketImage,-120,-143,240,720)
   }
@@ -182,13 +203,7 @@ function draw(){
   ctx.save()
   ctx.translate(centerX,centerY)
   ctx.scale(size,size)
-  const elapsed=time-hit
-  const swing=elapsed<.48?sin(PI*elapsed/.48):0
-  const flight=Math.min(1,Math.max(0,(elapsed-.24)/1.52))
-  const burst=sin(PI*pow(flight,.64))
-  const turn=Math.min(1,flight/.21)
-  const tilt=.70-PI/2+(1-swing)*(.06*sin(time)+mouseX*.18)
-    +PI*(1-cos(PI*turn))/2+PI*(1-cos(PI*Math.max(0,(flight-.39)/.61)))/2
+  const tilt=.70-PI/2+.06*sin(time)+mouseX*.18
   glow(36,10,475,'#28364288')
   for(const [along,offset,phase,rate] of stars){
     const progress=(along+time*.039*(.7+rate))%1
@@ -199,14 +214,14 @@ function draw(){
     ctx.fillRect(horizontal,vertical,1+rate*2,1+rate*2)
   }
   ctx.globalAlpha=1
-  racket(swing)
-  ctx.translate(-burst*(mobile?105:132),-burst*74+(1-swing)*sin(time*1.5)*9)
-  ctx.scale(.84-burst*.18,.84-burst*.18)
-  shuttle(burst,tilt)
+  racket()
+  ctx.translate(0,sin(time*1.5)*9)
+  ctx.scale(.84,.84)
+  shuttle(0,tilt)
   ctx.restore()
 }
 function frame(now){
-  if(!paused&&now-previous>=30){
+  if(!paused&&!document.querySelector('#match').open&&now-previous>=30){
     time+=Math.min(.05,(now-previous)/1000)
     previous=now
     draw()
@@ -219,7 +234,6 @@ function updateMotion(){
   motion.setAttribute('aria-label',motion.title)
 }
 motion.onclick=()=>{paused=!paused;updateMotion()}
-document.querySelector('#smash').onclick=()=>{hit=time;paused=false;updateMotion()}
 scene.onpointermove=event=>{
   if(paused)return
   const rect=scene.getBoundingClientRect()
@@ -231,4 +245,5 @@ new ResizeObserver(resize).observe(scene)
 resize()
 requestAnimationFrame(frame)
 </script>
+<script src="smash.js"></script>
 </html>
