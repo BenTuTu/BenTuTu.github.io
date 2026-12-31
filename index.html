@@ -123,7 +123,7 @@ body:has(dialog[open]){overflow:hidden}
 <header><strong id="gameTitle">十球挑战　<small>SMASH / 10</small></strong><button id="exitGame" aria-label="关闭游戏">×</button></header>
 <div class="scores"><span>来球 <b id="round">1/10</b></span><span>得分 <b id="points">0</b></span><span>连击 <b id="combo">0</b></span><span>最高 <b id="best">0</b></span></div>
 <canvas id="court" aria-label="羽毛球场，点击任意位置挥拍"></canvas>
-<footer><p id="tip" aria-live="polite">球头进入绿环时，点击球场或按空格挥拍。正中得 10 分，擦边得 5 分。</p><button id="strike" autofocus>开始挑战</button></footer>
+<footer><p id="tip" aria-live="polite">你是近场绿衣球员，自动跑位。球头进绿环时点击球场或按空格挥拍，正中 10 分，擦边 5 分。</p><button id="strike" autofocus>开始挑战</button></footer>
 </dialog>
 <script>
 const scene=document.querySelector('.hero'),canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d'),motion=document.querySelector('#motion')

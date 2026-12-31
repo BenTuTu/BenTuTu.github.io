@@ -9,6 +9,9 @@
   const recordKey = 'smash-best'
   let span, phase, started, request, lane, ball, score, combo, perfect, best = 0
   let impact, award, message
+  let opponentLane, destination, previousLane
+  const clamp = value => Math.max(0, Math.min(1, value))
+  const ease = value => (1 - Math.cos(PI * clamp(value))) / 2
   try { best = Number(localStorage.getItem(recordKey)) || 0 } catch {}
 
   function scoreboard() {
@@ -19,7 +22,9 @@
 
   function serve() {
     ball++
-    lane = ball === 1 ? 0 : Math.random() * .48 - .24
+    previousLane = lane
+    opponentLane = destination
+    lane = ball === 1 ? 0 : Math.random() * .42 - .17
     phase = 'incoming'
     started = performance.now()
     strike.textContent = '挥拍'
@@ -39,9 +44,9 @@
   function position(now) {
     const progress = Math.max(0, (now - started) / (1660 - ball * 65))
     return {
-      left: span * (.5 + lane * progress),
-      top: 178 - 430 * progress + 622 * progress ** 2,
-      angle: Math.atan2(1244 * progress - 430, lane * span),
+      left: span * (.5 + opponentLane + (lane - opponentLane) * progress),
+      top: 135 - 294 * progress + 529 * progress ** 2,
+      angle: Math.atan2(1058 * progress - 294, (lane - opponentLane) * span),
       scale: .38 + .62 * progress
     }
   }
@@ -54,6 +59,7 @@
     impact = point
     const error = distance(point)
     award = error <= 32 ? 10 : error <= 70 ? 5 : 0
+    destination = award ? (opponentLane < -.06 ? .035 : -.16) : opponentLane
     message = award === 10 ? '完美  +10' : award ? '接到  +5' : point.top < 370 ? '太早了' : '晚了一点'
     combo = award ? combo + 1 : 0
     if (award === 10) perfect++
@@ -69,8 +75,12 @@
     const now = performance.now()
     if (phase === 'incoming') judge(position(now), now)
     else if (phase === 'ready' || phase === 'finished') {
-      ball = score = combo = perfect = 0
-      serve()
+      ball = 1
+      score = combo = perfect = lane = previousLane = destination = opponentLane = 0
+      scoreboard()
+      started = now
+      phase = 'windup'
+      strike.textContent = '准备'
     }
   }
 
@@ -108,11 +118,91 @@
       const half = span * (.21 + (level - 185) * .48 / 315)
       line([[middle-half,level],[middle+half,level]],chalk)
     }
+  }
+
+  function net() {
     for (let column = span*.09; column < span*.91; column += 9) {
       line([[column,191],[column,251]],'#06162399',1)
     }
     for (let row = 191; row <= 251; row += 9) line([[span*.09,row],[span*.91,row]],'#06162399',1)
     line([[span*.09,262],[span*.09,191],[span*.91,191],[span*.91,262]],'#ccedec',4)
+  }
+
+  function oval(left, top, wide, high, color) {
+    paint.beginPath()
+    paint.ellipse(left, top, wide, high, 0, 0, tau)
+    paint.fillStyle = color
+    paint.fill()
+  }
+
+  function athlete(near, base, stride, reach, follow, contactHeight) {
+    const jersey = near ? mint : '#ff855d'
+    const skin = near ? '#d99569' : '#f4b68a'
+    const dark = '#09172a'
+    const scale = near ? 1 : .72
+    const flex = 6 * reach + 4 * Math.abs(stride)
+    const lean = 13 * reach
+    paint.save()
+    paint.translate(base, near ? 463 : 224)
+    paint.scale(near ? scale : -scale, scale)
+    paint.lineCap = paint.lineJoin = 'round'
+    oval(0, 3, 50, 8, '#021d2888')
+    for (const side of [-1,1]) {
+      const foot = side * (32 + 13 * reach + stride * 12)
+      const lift = Math.max(0, stride * side * 14)
+      line([[side*12,-51+flex],[foot*.84,-31-lift*.4],[foot,-7-lift]], skin, 13)
+      line([[foot,-16-lift],[foot,-7-lift]], '#e5f7fa', 13)
+      line([[foot-side*3,-5-lift],[foot+side*11,-4-lift]], dark, 13)
+      line([[foot-side*4,-3-lift],[foot+side*13,-2-lift]], jersey, 5)
+      line([[side*10,-57+flex],[side*20,-40+flex]],dark,23)
+    }
+    paint.translate(lean,flex)
+    line([[-16,-93],[-37,-76-16*reach],[-51-11*reach,-93+stride*8]],skin,11)
+    line([[0,-107],[0,-92]],skin,15)
+    line([[-19,-91],[-25,-82]],jersey,19)
+    paint.fillStyle = jersey
+    paint.beginPath()
+    paint.moveTo(-24,-96)
+    paint.quadraticCurveTo(0,-105,24,-96)
+    paint.lineTo(19-lean,-56)
+    paint.lineTo(-20-lean,-56)
+    paint.fill()
+    line([[-17,-88],[-15-lean,-60]],'#071b3638',6)
+    paint.fillStyle = dark
+    paint.font = '900 20px Arial'
+    paint.textAlign = 'center'
+    paint.save()
+    paint.translate(-lean/2,-70)
+    if (!near) paint.scale(-1,1)
+    paint.fillText(near ? '01' : '02',0,0)
+    paint.restore()
+    oval(0,-119,17,21,skin)
+    oval(-2,-126,20,near ? 20 : 15,dark)
+    oval(7,-138,12,7,dark)
+    line([[-19,-128],[17,-132]],jersey,5)
+    if (!near) {
+      oval(1,-117,15,13,skin)
+      for (const side of [-1,1]) oval(5+side*7,-118,2,3,dark)
+      line([[3,-111],[8,-111]],'#97482e',1.6)
+    }
+    const headX = 67 + 51 * reach - 59 * follow - lean
+    const headY = -150 + (contactHeight + 150) * reach - 30 * follow - flex
+    const angle = Math.atan2(headY+92, headX-19) - .34
+    const hand = [headX-64*Math.cos(angle),headY-64*Math.sin(angle)]
+    const elbow = [(hand[0]+19)/2+6,(hand[1]-92)/2+16]
+    line([[19,-92],elbow,hand],skin,12)
+    line([[17,-91],[(19+elbow[0])/2,(-92+elbow[1])/2]],jersey,17)
+    paint.save()
+    paint.translate(headX,headY)
+    paint.rotate(angle+PI/2)
+    if (racketImage.naturalWidth) paint.drawImage(racketImage,-15,-18,30,90)
+    else {
+      line([[0,17],[0,70]],'#eee',3)
+      oval(0,0,12,18,'#e5fff688')
+    }
+    paint.restore()
+    oval(...hand,7,7,skin)
+    paint.restore()
   }
 
   function bird(point) {
@@ -139,13 +229,24 @@
     const now = performance.now()
     const middle = span / 2
     const target = middle + span * lane
-    stadium()
     let point = position(now)
     if (phase === 'incoming' && point.top > 440) judge(point, now)
     const elapsed = (now - started) / 1000
     const returning = phase === 'return'
-    const active = phase === 'incoming' && distance(point) <= 70
-    const swingAngle = returning ? Math.sin(Math.min(1,elapsed/.34)*PI) : 0
+    const incoming = phase === 'incoming'
+    const travel = returning ? clamp(elapsed / .94) : 0
+    const active = incoming && distance(point) <= 70
+    const run = incoming ? ease(elapsed / .78) : 1
+    const chase = ease(travel / .82)
+    const farLane = opponentLane + (destination - opponentLane) * chase
+    const nearLane = previousLane + (lane - previousLane) * run
+    const farReach = returning ? ease((travel-.67)/.33)
+      : incoming ? 1-ease(elapsed/.32) : phase === 'windup' ? ease(elapsed/.64) : 0
+    stadium()
+    athlete(false, middle + span*farLane + 118*.72,
+      destination === opponentLane ? 0 : Math.sin(chase*4*PI),
+      farReach, incoming ? Math.sin(clamp(elapsed/.42)*PI) : 0, -89/.72)
+    net()
     paint.save()
     paint.translate(target,370)
     paint.fillStyle = active ? '#79ffae66' : '#00261977'
@@ -157,29 +258,39 @@
       paint.lineWidth = radius === 70 ? 5 : 2
       paint.stroke()
     }
-    paint.translate(77*(1-swingAngle),40*(1-swingAngle))
-    paint.rotate(-.55 + swingAngle*.86)
-    if (racketImage.naturalWidth) paint.drawImage(racketImage,-61,-72,122,366)
     paint.restore()
-    let label = '瞄准绿环'
+    const reach = returning ? 1-ease(elapsed/.35) : incoming ? .72*ease((point.top-210)/155) : 0
+    const contact = returning && award ? impact : {left:target,top:370}
+    athlete(true, middle + span*nearLane - 118 + (contact.left-target)*reach,
+      previousLane === lane ? 0 : Math.sin(run*4*PI),
+      reach, returning ? Math.sin(clamp(elapsed/.42)*PI) : 0, contact.top-463)
+
+    let label = '十球挑战'
     if (returning) {
-      const travel = Math.min(1,elapsed/.61)
       point = {...impact}
       if (award) {
-        point.left += (middle-impact.left)*travel
-        point.top += (185-impact.top)*travel - 175*Math.sin(travel*PI)
-        point.angle = Math.atan2(185-impact.top-175*PI*Math.cos(travel*PI),middle-impact.left)
-        point.scale = 1-.78*travel
+        const across = middle + destination*span - impact.left
+        point.left += across*travel
+        point.top += (135-impact.top)*travel - 113*Math.sin(travel*PI)
+        point.angle = Math.atan2(135-impact.top-113*PI*Math.cos(travel*PI),across)
+        point.scale = impact.scale + (.38-impact.scale)*travel
       } else point.top += 560*elapsed
       label = message
-    } else if (phase === 'incoming') label = active ? '挥拍！' : '准备接球'
+    } else if (incoming) label = active ? '挥拍！' : '准备接球'
     else if (phase === 'finished') label = score + ' 分  ·  完美 ' + perfect + ' 次'
-    else point = {left:middle,top:152,angle:1.04,scale:1.1}
+    else {
+      if (phase === 'windup') label = '对手发球'
+      point = {left:middle,top:135,angle:-1.1,scale:.45}
+    }
     if (phase !== 'finished') bird(point)
-    paint.font = 'bold 34px sans-serif'
+    paint.font = 'bold 30px sans-serif'
     paint.textAlign = 'center'
     paint.fillStyle = returning && !award ? '#ffb295' : mint
-    paint.fillText(label,middle,82)
+    paint.fillText(label,middle,49)
+    if (phase === 'windup' && elapsed >= .64) {
+      ball = 0
+      serve()
+    }
     if (returning && elapsed >= .94) ball === 10 ? finish() : serve()
     request = requestAnimationFrame(render)
   }
@@ -196,7 +307,7 @@
   document.querySelector('#smash').onclick = () => {
     phase = 'ready'
     started = performance.now()
-    lane = score = combo = 0
+    lane = previousLane = opponentLane = destination = score = combo = 0
     ball = 1
     tip.textContent = instructions
     strike.textContent = '开始挑战'
