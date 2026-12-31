@@ -88,6 +88,24 @@ body:has(dialog[open]){overflow:hidden}
 .scores{display:flex;justify-content:space-between;background:#112228;padding:10px 4%;font-size:13px;color:#b0c9c4}
 .scores b{color:white;font:700 17px monospace}
 @media(max-height:480px){#court{height:45dvh}#match header,#match footer,.scores{padding-block:5px}#match p{font-size:11px}}
+#match{max-height:96dvh}
+#match header,#match footer{gap:7px;padding:8px 3%}
+#levels,#actions{display:flex;gap:5px;padding:5px 3%;justify-content:space-between}
+#levels button,#actions button{flex:1;border-radius:9px;font-size:13px;touch-action:manipulation}
+#levels button[aria-current=true],#actions button.selected{background:#155544;color:#90ffcc;box-shadow:inset 0 0 0 1px #62ffc2}
+#levels button:disabled{color:#849495;background:#111e23}
+#levels small{display:block;font-size:10px;color:#ffcf72}
+#match [hidden]{display:none}
+#actions:not(:has(button:not([hidden]))){display:none}
+#match #tip{flex-basis:100%;min-height:3.5em;line-height:1.55}
+#match #next{background:#ffcf72;color:#211800;padding:0 14px}
+#match #stamina{height:4px;background:#28393c}
+#stamina div{background:#88ffbf;height:100%}
+#match #actions button{font-size:12px}
+#match #court{height:min(72vw,480px,max(170px,96dvh - 342px))}
+.scores{padding:6px 3%;font-size:12px}
+.scores b{font-size:14px}
+@media(max-width:540px){#levels button{font-size:12px}#match #strike,#match #power{padding:5px 9px}}
 </style>
 <main>
 <div class="hero" id="home">
@@ -125,10 +143,13 @@ body:has(dialog[open]){overflow:hidden}
 <footer id="contact"><a href="https://github.com/BenTuTu" target="_blank" rel="noopener">GitHub　Jerry.Tu ↗</a><a href="#home">回到顶部 ↑</a></footer>
 </main>
 <dialog id="match" aria-labelledby="gameTitle">
-<header><strong id="gameTitle">十球挑战　<small>SMASH / 10</small></strong><button id="sound" aria-pressed="true">音效开</button><button id="exitGame" aria-label="关闭游戏">×</button></header>
+<header><strong id="gameTitle">羽球挑战</strong><button id="sound" aria-pressed="true">音效开</button><button id="exitGame" aria-label="关闭游戏">×</button></header>
+<div id="levels" aria-label="选择关卡"></div>
 <div class="scores"><span>来球 <b id="round">1/10</b></span><span>得分 <b id="points">0</b></span><span>连击 <b id="combo">0</b></span><span>最高 <b id="best">0</b></span></div>
 <canvas id="court" aria-label="羽毛球场，点击任意位置挥拍"></canvas>
-<footer><p id="tip" aria-live="polite">球头进绿环时点击球场或按空格挥拍。连续接到两球后，点杀球或按 S 跳杀。</p><button id="strike" autofocus>开始挑战</button><button id="power" disabled>杀球 0/2</button></footer>
+<div id="stamina" hidden aria-label="体力"><div></div></div>
+<div id="actions"><button data-move="-1">← 左</button><button data-move="0">↓ 中</button><button data-move="1">右 →</button><button id="clearShot">高远 W</button><button id="dropShot">吊球 A</button></div>
+<footer><p id="tip" aria-live="polite">球头进绿环时点击球场或按空格挥拍。连续接到两球后，点杀球或按 S 跳杀。</p><button id="strike" autofocus>开始挑战</button><button id="power" disabled>杀球 0/2</button><button id="next" hidden>下一关 →</button></footer>
 </dialog>
 <script>
 const scene=document.querySelector('.hero'),canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d'),motion=document.querySelector('#motion')
@@ -250,7 +271,7 @@ new ResizeObserver(resize).observe(scene)
 resize()
 requestAnimationFrame(frame)
 </script>
-<script src="smash.js?v=hit1"></script>
+<script src="smash.js?v=arena1"></script>
 <script>
 if(new URLSearchParams(location.search).get('game')==='rally'){
   document.querySelector('#smash').click()
