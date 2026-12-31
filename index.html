@@ -73,6 +73,7 @@ body:has(dialog[open]){overflow:hidden}
 #match::backdrop{background:#020609de;backdrop-filter:blur(8px)}
 #match header,#match footer{padding:14px 4%;height:auto;gap:12px;flex-wrap:wrap}
 #match header{font:bold 16px Arial}
+#match #sound{margin-left:auto;padding:0 10px;font-size:13px;color:#9affcc}
 #match small{color:#78ffbe;font:12px monospace}
 #match button{border-radius:30px;color:white;min-width:36px;min-height:36px;background:#ffffff12}
 #match #strike{padding:6px 26px;background:#66fab6;color:#052317;font-weight:700;flex:auto;touch-action:manipulation}
@@ -124,7 +125,7 @@ body:has(dialog[open]){overflow:hidden}
 <footer id="contact"><a href="https://github.com/BenTuTu" target="_blank" rel="noopener">GitHub　Jerry.Tu ↗</a><a href="#home">回到顶部 ↑</a></footer>
 </main>
 <dialog id="match" aria-labelledby="gameTitle">
-<header><strong id="gameTitle">十球挑战　<small>SMASH / 10</small></strong><button id="exitGame" aria-label="关闭游戏">×</button></header>
+<header><strong id="gameTitle">十球挑战　<small>SMASH / 10</small></strong><button id="sound" aria-pressed="true">音效开</button><button id="exitGame" aria-label="关闭游戏">×</button></header>
 <div class="scores"><span>来球 <b id="round">1/10</b></span><span>得分 <b id="points">0</b></span><span>连击 <b id="combo">0</b></span><span>最高 <b id="best">0</b></span></div>
 <canvas id="court" aria-label="羽毛球场，点击任意位置挥拍"></canvas>
 <footer><p id="tip" aria-live="polite">球头进绿环时点击球场或按空格挥拍。连续接到两球后，点杀球或按 S 跳杀。</p><button id="strike" autofocus>开始挑战</button><button id="power" disabled>杀球 0/2</button></footer>
@@ -249,7 +250,7 @@ new ResizeObserver(resize).observe(scene)
 resize()
 requestAnimationFrame(frame)
 </script>
-<script src="smash.js?v=jump1"></script>
+<script src="smash.js?v=hit1"></script>
 <script>
 if(new URLSearchParams(location.search).get('game')==='rally'){
   document.querySelector('#smash').click()

@@ -3,6 +3,69 @@
   const court = game.querySelector('#court')
   const paint = court.getContext('2d')
   const strike = game.querySelector('#strike')
+  const sound = game.querySelector('#sound')
+  let audio, output, impactNoise
+  let audible = true
+  try { audible = localStorage.getItem('smash-muted') !== 'yes' } catch {}
+
+  function syncSound() {
+    sound.textContent = audible ? '音效开' : '音效关'
+    sound.setAttribute('aria-pressed', String(audible))
+    if (output) output.gain.value = audible ? 1 : 0
+  }
+
+  function enableAudio() {
+    if (!audible || !window.AudioContext) return
+    try {
+      if (!audio) {
+        audio = new AudioContext({latencyHint:'interactive'})
+        output = audio.createGain()
+        output.connect(audio.destination)
+        impactNoise = audio.createBuffer(1, Math.ceil(audio.sampleRate * .08), audio.sampleRate)
+        const samples = impactNoise.getChannelData(0)
+        for (let index = 0; index < samples.length; index++) samples[index] = Math.random()*2-1
+      }
+      if (audio.state !== 'running') audio.resume().catch(() => {})
+    } catch { audio = null }
+  }
+
+  function hitSound(far, jump = false) {
+    if (!audible || audio?.state !== 'running') return
+    const start = audio.currentTime
+    const level = far ? .35 : jump ? .95 : .62
+    const pitch = (far ? .95 : jump ? 1.1 : 1) * (.97 + Math.random()*.06)
+    function envelope(strength, duration) {
+      const gain = audio.createGain()
+      gain.gain.setValueAtTime(0, start)
+      gain.gain.linearRampToValueAtTime(strength*level, start+.001)
+      gain.gain.exponentialRampToValueAtTime(.0001, start+duration)
+      gain.connect(output)
+      return gain
+    }
+    const snap = audio.createBufferSource()
+    snap.buffer = impactNoise
+    const filter = audio.createBiquadFilter()
+    filter.type = 'bandpass'
+    filter.frequency.value = far ? 2100 : jump ? 4300 : 3200
+    snap.connect(filter).connect(envelope(.95, jump ? .08 : .052))
+    snap.start(start)
+    for (const [frequency, strength, duration] of [[310,.33,.052],[1090,.28,.14],[1780,.15,.092],[2790,.1,.065]]) {
+      const string = audio.createOscillator()
+      string.frequency.setValueAtTime(frequency*pitch*1.14, start)
+      string.frequency.exponentialRampToValueAtTime(frequency*pitch, start+.012)
+      string.connect(envelope(strength, jump ? duration*1.45 : duration))
+      string.start(start)
+      string.stop(start+duration*1.5)
+    }
+  }
+
+  syncSound()
+  sound.onclick = () => {
+    audible = !audible
+    syncSound()
+    enableAudio()
+    try { localStorage.setItem('smash-muted', audible ? 'no' : 'yes') } catch {}
+  }
   const power = game.querySelector('#power')
   const gold = '#ffd070'
   const smashTime = .79
@@ -37,6 +100,7 @@
   }
 
   function serve() {
+    hitSound(true)
     smashing = false
     ball++
     previousLane = lane
@@ -88,6 +152,7 @@
     combo = award ? combo + 1 : 0
     if (award === 10) perfect++
     score += award
+    if (award) hitSound(false, jump)
     scoreboard()
     tip.textContent = message
     phase = 'return'
@@ -101,6 +166,7 @@
     if (armed) return
     if (phase === 'incoming') judge(position(progressAt(now)), now)
     else if (phase === 'ready' || phase === 'finished') {
+      enableAudio()
       ball = 1
       score = combo = perfect = lane = previousLane = destination = opponentLane = 0
       scoreboard()
@@ -379,7 +445,10 @@
   }
   window.addEventListener('resize', () => { if (game.open) fit() })
   game.querySelector('#exitGame').onclick = () => game.close()
-  game.onclose = () => cancelAnimationFrame(request)
+  game.onclose = () => {
+    cancelAnimationFrame(request)
+    if (audio) audio.suspend().catch(() => {})
+  }
   game.onkeydown = event => {
     if (event.code === 'KeyS' && !event.repeat) arm()
     if (event.code === 'Space') {
