@@ -1,1431 +1,237 @@
-<!DOCTYPE html>
-
-
-
-  
-
-
-<html class="theme-next muse use-motion" lang="zh-CN">
-<head>
-  <meta charset="UTF-8"/>
-<meta http-equiv="X-UA-Compatible" content="IE=edge" />
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1"/>
-<meta name="theme-color" content="#222">
-
-
-
-
-
-
-
-
-
-<meta http-equiv="Cache-Control" content="no-transform" />
-<meta http-equiv="Cache-Control" content="no-siteapp" />
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-  
-  
-  <link href="/lib/fancybox/source/jquery.fancybox.css?v=2.1.5" rel="stylesheet" type="text/css" />
-
-
-
-
-
-
-
-<link href="/lib/font-awesome/css/font-awesome.min.css?v=4.6.2" rel="stylesheet" type="text/css" />
-
-<link href="/css/main.css?v=5.1.4" rel="stylesheet" type="text/css" />
-
-
-  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png?v=5.1.4">
-
-
-  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32-next.png?v=5.1.4">
-
-
-  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16-next.png?v=5.1.4">
-
-
-  <link rel="mask-icon" href="/images/logo.svg?v=5.1.4" color="#222">
-
-
-
-
-
-  <meta name="keywords" content="Hexo, NexT" />
-
-
-
-
-
-
-
-
-
-
-<meta property="og:type" content="website">
-<meta property="og:title" content="bentutu">
-<meta property="og:url" content="http://bentutu.github.io/index.html">
-<meta property="og:site_name" content="bentutu">
-<meta property="og:locale" content="zh-CN">
-<meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="bentutu">
-
-
-
-<script type="text/javascript" id="hexo.configurations">
-  var NexT = window.NexT || {};
-  var CONFIG = {
-    root: '/',
-    scheme: 'Muse',
-    version: '5.1.4',
-    sidebar: {"position":"left","display":"post","offset":12,"b2t":false,"scrollpercent":false,"onmobile":false},
-    fancybox: true,
-    tabs: true,
-    motion: {"enable":true,"async":false,"transition":{"post_block":"fadeIn","post_header":"slideDownIn","post_body":"slideDownIn","coll_header":"slideLeftIn","sidebar":"slideUpIn"}},
-    duoshuo: {
-      userId: '0',
-      author: 'Author'
-    },
-    algolia: {
-      applicationID: '',
-      apiKey: '',
-      indexName: '',
-      hits: {"per_page":10},
-      labels: {"input_placeholder":"Search for Posts","hits_empty":"We didn't find any results for the search: ${query}","hits_stats":"${hits} results found in ${time} ms"}
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BenTuTu — Code Better. Play Harder.</title>
+<style>
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;background:var(--background,#0e1015);color:var(--foreground,#fff)}
+body{margin:0 auto;max-width:1550px;font:16px/1.75 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}
+main{--mint:#5af7ac;background:#101218;color:#f7f9fb;container-type:inline-size;overflow:hidden}
+.hero{background:radial-gradient(ellipse at 76% 55%,#17292970,transparent 44%),linear-gradient(118deg,#040709 30%,#0b1016 78%,#040609);isolation:isolate;position:relative}
+canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+header,nav,.brand,.buttons,.about,.metrics,footer{display:flex;align-items:center}
+header,footer{justify-content:space-between;padding:0 6cqw}
+header{height:max(65px,7.8cqw)}
+.brand{font:bold clamp(19px,2.1cqw,32px) Arial;letter-spacing:-.05em;gap:.4em}
+.brand svg{width:1.5em;fill:var(--mint)}
+a,button{color:inherit;text-decoration:none;cursor:pointer}
+button{background:transparent;font:inherit;border:0;padding:0}
+nav{gap:3cqw;font:500 clamp(12px,1.25cqw,18px) Arial}
+a:hover,button:hover,em{color:var(--mint)}
+em{font-style:normal}
+#motion{width:30px;height:30px;border:1px solid #ffffff45;border-radius:50%;font:13px Arial}
+.intro{padding:6cqw 0 7.8cqw 7.5cqw;width:max-content}
+h1,h2,h3,p{margin:0}
+h1{font:800 7.45cqw/1 Arial;letter-spacing:-.065em}
+h2{font:700 3.74cqw/1.14 Arial;margin:1.45cqw 0 2.2cqw;letter-spacing:-.036em}
+h2 em{background:linear-gradient(100deg,#abffda,#1df393);background-clip:text;color:transparent}
+.intro p{font:400 2.15cqw/1.5 Arial;letter-spacing:.015em}
+.buttons{gap:2.1em;margin-top:3.3cqw;font-size:clamp(12px,1.29cqw,18px)}
+.buttons a{border:1px solid var(--mint);border-radius:30px;padding:.52em 1.85em}
+.buttons a:hover{background:var(--mint);color:#09120f}
+.buttons button{color:var(--mint)}
+.content{background:radial-gradient(ellipse at 35% 0,#191c24,transparent 60%);padding:4cqw 7.5cqw;font-size:clamp(13px,1.46cqw,20px)}
+h3{font:700 clamp(22px,3cqw,44px)/1.2 Arial;letter-spacing:-.04em;margin-bottom:1.35cqw}
+h3:after{content:" /";color:var(--mint);margin-left:.3em;font-style:italic}
+#about h3:after{display:none}
+#about h3:before{content:"/";color:var(--mint);position:absolute;margin-left:-.85em;font-style:italic}
+.about{justify-content:space-between}
+.content p{color:#c4c8d4}
+.metrics{width:43%}
+.metrics div{flex:1;padding:1cqw 0;text-align:center;border-left:1px solid #ffffff35}
+.metrics b{display:block;font:bold 3.3cqw Arial;letter-spacing:-.05em}
+.metrics small{font-size:.85em;color:#ccd2dd}
+section{padding-top:5.3cqw;position:relative}
+#skills:after{content:"";position:absolute;right:0;top:4cqw;width:13cqw;height:12cqw;background:radial-gradient(#647881 1px,transparent 1.2px) 0 0/1.9cqw 1.9cqw;opacity:.6}
+.tags{display:flex;flex-wrap:wrap;gap:.7em;width:80%}
+.tags span{padding:.15em 1.35em;background:#ffffff0e;border:1px solid #ffffff15;border-radius:2em}
+.entry{display:grid;grid-template-columns:22% auto;gap:1em;padding:.5em 0 .5em 1.8em;position:relative;border-left:1px solid #53fda66b;margin-left:.6em}
+.entry:before{content:"";width:.56em;height:.56em;position:absolute;top:1em;left:-.32em;border-radius:50%;background:var(--mint);box-shadow:0 0 0 4px #54ffaa33}
+details{border-top:1px solid #ffffff29;padding:1em 0}
+summary{cursor:pointer;font-weight:bold}
+details p{padding:.6em 0}
+footer{padding:2em 7.5cqw;border-top:1px solid #ffffff20;font-size:14px}
+@media(max-width:660px){
+nav a:nth-child(2),nav a:nth-child(3),nav a:nth-child(5){display:none}
+nav{gap:4cqw}
+.intro{padding:7cqw 0 64cqw 7.5cqw}
+h1{font-size:12cqw}h2{font-size:7cqw;margin:3cqw 0}.intro p{font-size:4.6cqw}
+.buttons{margin-top:5cqw}
+.about{display:block}.metrics{width:100%;margin:6cqw 0}.metrics b{font-size:6cqw}
+.metrics div:first-child{border:0}
+.content{padding:7cqw}
+section{padding-top:9cqw}h3{margin-bottom:4cqw}
+.tags{width:100%}.tags span{padding:.15em 1em}#skills:after{display:none}
+.entry{display:block}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+<main>
+<div class="hero" id="home">
+<canvas aria-hidden="true"></canvas>
+<header>
+<a href="#home" class="brand"><svg viewBox="0 0 42 32"><path d="M0 23h12l-4 7H0zM8 13h10l-4 7H4zM21 3h9L15 30H6zM31 3h10l-4 7H27zM26 13h10L26 30H16z"/></svg>BenTuTu</a>
+<nav><a href="#about">About</a><a href="#skills">Skills</a><a href="#notes">Notes</a><a href="#projects">Projects</a><a href="#contact">Contact</a><button id="motion" aria-label="暂停动效">Ⅱ</button></nav>
+</header>
+<div class="intro">
+<h1>BenTuTu</h1>
+<h2>Software Engineer &amp;<br><em>Badminton Enthusiast</em></h2>
+<p>Code Better. Play Harder.</p>
+<div class="buttons"><a href="#about">了解更多　↓</a><button id="smash">挥拍试试　↗</button></div>
+</div>
+</div>
+<div class="content">
+<div class="about" id="about">
+<div><h3>About Me</h3>
+<p>我是一名程序员，最喜欢的运动是羽毛球。<br>写代码时，我爱琢磨一个交互怎样才能更顺手。<br>到了球场，我会反复练同一个落点。</p></div>
+<div class="metrics"><div><b>&lt;/&gt;</b><small>写代码</small></div><div><b>21</b><small>一局的目标</small></div><div><b>1<em>%</em></b><small>每天进步一点</small></div></div>
+</div>
+<section id="skills"><h3>Skills</h3>
+<div class="tags"><span>TypeScript</span><span>JavaScript</span><span>React</span><span>Vue</span><span>Vite</span><span>Electron</span><span>CSS</span><span>Git</span></div></section>
+<section id="notes"><h3>Notes</h3>
+<div class="entry"><span>2018.02.28</span><a href="/2018/02/28/移动自适应布局实现/">移动自适应布局实现 ↗</a></div>
+<div class="entry"><span>2018.01.18</span><a href="/2018/01/18/hexo-grammar/">Hexo grammar ↗</a></div>
+</section>
+<section id="projects"><h3>Projects</h3>
+<details open><summary>easy-work　<em>TypeScript</em></summary><p>通过可视化拖拽生成页面。　<a href="https://github.com/BenTuTu/easy-work">查看源码 ↗</a></p></details>
+<details><summary>vite-electron-boilerplate　<em>TypeScript</em></summary><p>基于 Vite 的 Electron 桌面应用模板。　<a href="https://github.com/BenTuTu/vite-electron-boilerplate">查看源码 ↗</a></p></details>
+</section>
+</div>
+<footer id="contact"><a href="https://github.com/BenTuTu" target="_blank" rel="noopener">GitHub　@BenTuTu ↗</a><a href="#home">回到顶部 ↑</a></footer>
+</main>
+<script>
+const scene=document.querySelector('.hero'),canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d'),motion=document.querySelector('#motion')
+const {sin,cos,PI,pow}=Math, tau=PI*2
+let width,height,size,centerX,centerY,mobile,time=0,previous=0,hit=-2,mouseX=0,mouseY=0,paused=matchMedia('(prefers-reduced-motion: reduce)').matches
+let seed=41
+function random(){seed=seed*16807%2147483647;return seed/2147483647}
+const stars=Array.from({length:2600},()=>[random(),random(),random(),random()])
+function resize(){
+  width=scene.clientWidth;height=scene.clientHeight;mobile=innerWidth<=660
+  const ratio=Math.min(2,devicePixelRatio)
+  canvas.width=width*ratio;canvas.height=height*ratio
+  ctx.setTransform(ratio,0,0,ratio,0,0)
+  centerX=width*(mobile?.42:.698)
+  centerY=mobile?height-width*.30:height*.55
+  size=width*(mobile?.00123:.00066)
+  draw()
+}
+function glow(horizontal,vertical,radius,color){
+  const gradient=ctx.createRadialGradient(horizontal,vertical,0,horizontal,vertical,radius)
+  gradient.addColorStop(0,color);gradient.addColorStop(1,'transparent')
+  ctx.fillStyle=gradient;ctx.fillRect(horizontal-radius,vertical-radius,radius*2,radius*2)
+}
+function path(points,color,weight=1){
+  ctx.beginPath()
+  for(const point of points)ctx.lineTo(...point)
+  ctx.lineWidth=weight;ctx.strokeStyle=color;ctx.stroke()
+}
+
+function racket(swing){
+  ctx.save()
+  ctx.translate(252-101*swing,70+56*swing)
+  ctx.rotate(.84-.14*swing)
+  ctx.scale(.48,.82)
+  const metal=ctx.createLinearGradient(-160,0,160,0)
+  ;['#63737c','#e0e9ef','#465368','#8895ac','#303842','#c3d2e3'].forEach((color,index)=>metal.addColorStop(index/5,color))
+  path([[0,-244],[0,-750]],metal,21)
+  path([[-6,-244],[-6,-750]],'#e1f6ff',3)
+  path([[0,-243],[0,-267]],'#aebcc4',30)
+  ctx.beginPath()
+  ctx.ellipse(0,0,145,245,0,0,tau)
+  ctx.strokeStyle='#121621';ctx.lineWidth=24;ctx.stroke()
+  ctx.strokeStyle=metal;ctx.lineWidth=13;ctx.stroke()
+  ctx.clip()
+  for(let column=-135;column<=135;column+=13)path([[column,-245],[column,245]],'#b6c6deaa',1.8)
+  for(let row=-240;row<=240;row+=18)path([[-150,row],[150,row]],'#abb9d39c',1.45)
+  ctx.restore()
+}
+function shuttle(burst,tilt){
+  ctx.globalCompositeOperation='lighter'
+  glow(0,0,325,'#172733')
+  glow(90,-80,195,'#14332b')
+  glow(-90,110,150,'#0b4a34')
+  ctx.rotate(tilt)
+  function project(radius,angle,level){
+    const depth=radius*sin(angle),scale=650/(680-depth)
+    return [radius*cos(angle)*scale,(level+depth*(.32+mouseY*.23))*scale]
+  }
+  for(let feather=0;feather<16;feather++){
+    const angle=feather*tau/16+time*.45+mouseX+burst
+    const front=sin(angle)>.1
+    const color=front?'#eaffff':'#46766c'
+    const point=(level,delta=0)=>project(39+(.35*(99-level)),angle+delta,level)
+    path([point(105),point(-198)],color,front?2.4:1.25)
+    for(let index=0;index<47;index++){
+      const level=-50-index*2.67
+      const spread=.18*pow(sin(PI*(index+1)/49),.38)
+      path([point(level-24,-spread),point(level),point(level-24,spread)],front?'#95aea9':'#243d48',1.25)
+      const coords=point(level-24,spread)
+      ctx.fillStyle=color;ctx.fillRect(...coords,2,2)
     }
-  };
+  }
+  for(const level of [-31,-24,4,10,94,102,111]){
+    path(Array.from({length:81},(_,index)=>project(39+.35*(99-level),tau*index/80,level)), '#6be6b1',2.4)
+  }
+  for(let index=0;index<27;index++){
+    const angle=index/27*PI/2
+    path(Array.from({length:61},(_,step)=>project(38*cos(angle),tau*step/60,113+42*sin(angle))),'#8fa9a9',1.7)
+  }
+}
+
+function draw(){
+  ctx.clearRect(0,0,width,height)
+  ctx.save()
+  ctx.translate(centerX,centerY)
+  ctx.scale(size,size)
+  const elapsed=time-hit
+  const swing=elapsed<.48?sin(PI*elapsed/.48):0
+  const flight=Math.min(1,Math.max(0,(elapsed-.24)/1.52))
+  const burst=sin(PI*pow(flight,.64))
+  const turn=Math.min(1,flight/.21)
+  const tilt=.70-PI/2+(1-swing)*(.06*sin(time)+mouseX*.18)
+    +PI*(1-cos(PI*turn))/2+PI*(1-cos(PI*Math.max(0,(flight-.39)/.61)))/2
+  glow(36,10,475,'#28364288')
+  for(const [along,offset,phase,rate] of stars){
+    const progress=(along+time*.039*(.7+rate))%1
+    const horizontal=progress*1000-525
+    const vertical=302-645*progress+67*sin(progress*tau+time*.4)+(offset-.5)*(phase*240+32)
+    ctx.fillStyle=phase>.8?'#64ffb3':'#d9e7ff'
+    ctx.globalAlpha=sin(progress*PI)*(.08+rate*.65)
+    ctx.fillRect(horizontal,vertical,1+rate*2,1+rate*2)
+  }
+  ctx.globalAlpha=1
+  racket(swing)
+  ctx.translate(-burst*(mobile?105:132),-burst*74+(1-swing)*sin(time*1.5)*9)
+  ctx.scale(.84-burst*.18,.84-burst*.18)
+  shuttle(burst,tilt)
+  ctx.restore()
+}
+function frame(now){
+  if(!paused&&now-previous>=30){
+    time+=Math.min(.05,(now-previous)/1000)
+    previous=now
+    draw()
+  }
+  requestAnimationFrame(frame)
+}
+function updateMotion(){
+  motion.textContent=paused?'▷':'Ⅱ'
+  motion.title=paused?'播放动效':'暂停动效'
+  motion.setAttribute('aria-label',motion.title)
+}
+motion.onclick=()=>{paused=!paused;updateMotion()}
+document.querySelector('#smash').onclick=()=>{hit=time;paused=false;updateMotion()}
+scene.onpointermove=event=>{
+  if(paused)return
+  const rect=scene.getBoundingClientRect()
+  mouseX=(event.clientX-rect.left)/width-.5
+  mouseY=(event.clientY-rect.top)/height-.5
+}
+updateMotion()
+new ResizeObserver(resize).observe(scene)
+resize()
+requestAnimationFrame(frame)
 </script>
-
-
-
-  <link rel="canonical" href="http://bentutu.github.io/"/>
-
-
-
-
-
-  <title>bentutu</title>
-  
-
-
-
-
-
-
-
-
-</head>
-
-<body itemscope itemtype="http://schema.org/WebPage" lang="zh-CN">
-
-  
-  
-    
-  
-
-  <div class="container sidebar-position-left 
-  page-home">
-    <div class="headband"></div>
-
-    <header id="header" class="header" itemscope itemtype="http://schema.org/WPHeader">
-      <div class="header-inner"><div class="site-brand-wrapper">
-  <div class="site-meta ">
-    
-
-    <div class="custom-logo-site-title">
-      <a href="/"  class="brand" rel="start">
-        <span class="logo-line-before"><i></i></span>
-        <span class="site-title">bentutu</span>
-        <span class="logo-line-after"><i></i></span>
-      </a>
-    </div>
-      
-        <p class="site-subtitle"></p>
-      
-  </div>
-
-  <div class="site-nav-toggle">
-    <button>
-      <span class="btn-bar"></span>
-      <span class="btn-bar"></span>
-      <span class="btn-bar"></span>
-    </button>
-  </div>
-</div>
-
-<nav class="site-nav">
-  
-
-  
-    <ul id="menu" class="menu">
-      
-        
-        <li class="menu-item menu-item-home">
-          <a href="/" rel="section">
-            
-              <i class="menu-item-icon fa fa-fw fa-home"></i> <br />
-            
-            Home
-          </a>
-        </li>
-      
-        
-        <li class="menu-item menu-item-archives">
-          <a href="/archives/" rel="section">
-            
-              <i class="menu-item-icon fa fa-fw fa-archive"></i> <br />
-            
-            Archives
-          </a>
-        </li>
-      
-
-      
-    </ul>
-  
-
-  
-</nav>
-
-
-
- </div>
-    </header>
-
-    <main id="main" class="main">
-      <div class="main-inner">
-        <div class="content-wrap">
-          <div id="content" class="content">
-            
-  <section id="posts" class="posts-expand">
-    
-      
-
-  
-
-  
-  
-  
-
-  <article class="post post-type-normal" itemscope itemtype="http://schema.org/Article">
-  
-  
-  
-  <div class="post-block">
-    <link itemprop="mainEntityOfPage" href="http://bentutu.github.io/2018/05/18/growthDay/">
-
-    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
-      <meta itemprop="name" content="BenTuTu">
-      <meta itemprop="description" content="">
-      <meta itemprop="image" content="/images/avatar.gif">
-    </span>
-
-    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
-      <meta itemprop="name" content="bentutu">
-    </span>
-
-    
-      <header class="post-header">
-
-        
-        
-          <h1 class="post-title" itemprop="name headline">
-                
-                <a class="post-title-link" href="/2018/05/18/growthDay/" itemprop="url">每日成长日记</a></h1>
-        
-
-        <div class="post-meta">
-          <span class="post-time">
-            
-              <span class="post-meta-item-icon">
-                <i class="fa fa-calendar-o"></i>
-              </span>
-              
-                <span class="post-meta-item-text">Posted on</span>
-              
-              <time title="Post created" itemprop="dateCreated datePublished" datetime="2018-05-18T16:38:10+08:00">
-                2018 5 18
-              </time>
-            
-
-            
-
-            
-          </span>
-
-          
-
-          
-            
-          
-
-          
-          
-
-          
-
-          
-
-          
-
-        </div>
-      </header>
-    
-
-    
-    
-    
-    <div class="post-body" itemprop="articleBody">
-
-      
-      
-
-      
-        
-          
-            <h1 id="2018-5-18-周五"><a href="#2018-5-18-周五" class="headerlink" title="2018.5.18 周五"></a>2018.5.18 周五</h1><ul>
-<li>如何使label里面的input与其垂直居中<pre><code>input {
-  vertical-align: middle;
-}
-label {
-  vertical-align: middle;
-  display: inline-block;
-}
-</code></pre></li>
-</ul>
-<hr>
-<h1 id="2018-5-22-周二"><a href="#2018-5-22-周二" class="headerlink" title="2018.5.22 周二"></a>2018.5.22 周二</h1><ul>
-<li>让一个块级元素固定位置<pre><code>.block {
-  position: fixed;
-  left: ;
-  top: ;
-}
-</code></pre></li>
-<li>在router-link时进行兄弟组件进行传递信息,简单需求如果使用vuex则大题小做<br>– parent<pre><code>&lt;b-component :msg=&quot;fromAComponent&quot;&gt;&lt;/b-component&gt;
-&lt;router-link @message=&quot;getMesg&quot;&gt;&lt;/router-link&gt;
-data() {
-  return {
-  fromAComponent: &#39;&#39;
-  }
-}
-methods:{
-  getMesg(data){
-  fromAComponent = data;
-      console.log(&quot;this data from a-component&quot;);
-  }
-}
-</code></pre>– son<pre><code>&lt;a-component&gt;&lt;/a-component&gt;
-mounted() {
-this.$emit(&quot;message&quot;, &quot;The message you want to transmit&quot;);
-{
-</code></pre>– son b-component<pre><code>props: [&#39;msg&#39;]
-</code></pre></li>
-<li><p>修改input或者其他元素的placeholder字体样式</p>
-<p>  a. input</p>
-<pre><code>  ::-webkit-input-placeholder{
-      color: red;
-      font-size: 20px;
-      line-height: 50px;
-  }
-</code></pre><p>  b. 其他元素</p>
-<pre><code>  元素名::-webkit-input-placeholder{
-      color: red;
-      font-size: 20px;
-      line-height: 50px;
-  }
-</code></pre></li>
-</ul>
-<hr>
-<h1 id="2018-5-23-周三"><a href="#2018-5-23-周三" class="headerlink" title="2018.5.23 周三"></a>2018.5.23 周三</h1><ul>
-<li><p>获取当前路由</p>
-<pre><code>this.$route.path
-</code></pre></li>
-<li><p>v-text与v-html辨析</p>
-<pre><code>a. v-text ==&gt; {{}} 会把绑定的数据解析成文本
-
-b. v-html会把绑定的数据解析成html标签然后输出
-</code></pre></li>
-</ul>
-<hr>
-<h1 id="2018-5-28-周一"><a href="#2018-5-28-周一" class="headerlink" title="2018.5.28 周一"></a>2018.5.28 周一</h1><ul>
-<li>处理时间插件datepicker和dateTimePicker<pre><code>$(&#39;#datetimepicker1&#39;).datetimepicker({  
-      format: &#39;yyyy-mm&#39;,  
-      pickerPosition: &#39;top-right&#39;,
-      language: &#39;zh-CN&#39;
-  });  
-pickerPosition 设置选择器位置
-</code></pre></li>
-<li>基于vue和e-charts的图形处理插件v-charts</li>
-</ul>
-<hr>
-<h1 id="2018-6-1-周五"><a href="#2018-6-1-周五" class="headerlink" title="2018.6.1 周五"></a>2018.6.1 周五</h1><ul>
-<li>faraday slidemenu的修复以及部分jQuery ==&gt; vue</li>
-<li><p>渐变的css实现</p>
-<p>  1.线性渐变</p>
-<pre><code>  1.1默认从上到下direction(left，right，left top，right bottom)
-
-      ```
-      background: linear-gradient(direction, color-stop1, color-stop2, ...);
-      ```
-  1.2角度旋转渐变
-      ```
-      background: linear-gradient(angle, color-stop1, color-stop2);
-      ```
-</code></pre></li>
-<li>设置多个颜色<pre><code>  background: linear-gradient(color-stop0, color-stop1, color-stop2, ...);
-</code></pre></li>
-<li>使用透明度设置渐变效果<pre><code>  background: linear-gradient(to right, rgba(255,0,0,0), rgba(255,0,0,1)); /* 标准的语法 */
-</code></pre></li>
-<li>重复的线性渐变<pre><code>  background: repeating-linear-gradient(red, yellow 10%, green 20%);
-</code></pre></li>
-<li>css径向渐变<pre><code>  background: radial-gradient(center, shape size, start-color, ..., last-color);
-</code></pre></li>
-<li>设置形状和大小的渐变shape(circle, ellipse)size(closest-side, farthest,closest-corner,farthest-corner)<pre><code>  background: radial-gradient(center, shape size, start-color, ..., last-color);
-</code></pre></li>
-</ul>
-<hr>
-<h1 id="2018-6-2-周六"><a href="#2018-6-2-周六" class="headerlink" title="2018.6.2 周六"></a>2018.6.2 周六</h1><ul>
-<li><p>Ajax原理的实现</p>
-<ol>
-<li>创建Ajax对象，对特殊浏览器ie6进行适配<pre><code> if(XMLHttpRequest){
-     var ajax = new XMLHttpRequest();
- }else {
-     var ajax = new ActiveXObject(&quot;Microsoft.XMLHTTP&quot;); 
- }
-</code></pre></li>
-<li>与服务器建立连接<pre><code> ajax.open(&quot;获取的方式(GET,POST,PUTE,DELETE,UPDATE)&quot;, &quot;文件名&quot;, 是否异步(true or false));
-</code></pre></li>
-<li>发送请求<pre><code> ajax.send();
-</code></pre></li>
-<li>接收返回<pre><code> ajax.onreadystatechange = function() {
-     返回的数据获取
- }
-</code></pre></li>
-</ol>
-</li>
-<li><p>Python爬虫入门</p>
-<ol>
-<li>xpath和requests进行HTML文件的获取；</li>
-<li>beautifulsoup对文档进行有效信息的选择；</li>
-<li>使用“非关系型数据库mongodb”对数据进行存储；</li>
-</ol>
-</li>
-</ul>
-<h1 id="2018-6-4-周一"><a href="#2018-6-4-周一" class="headerlink" title="2018.6.4 周一"></a>2018.6.4 周一</h1><ul>
-<li>icheck对CheckBox和radio的美化</li>
-<li>重构界面组件化的拆分</li>
-<li>配置和数据映射带来的代码优化</li>
-<li></li>
-</ul>
-<hr>
-<h1 id="2018-6-25-周一"><a href="#2018-6-25-周一" class="headerlink" title="2018.6.25 周一"></a>2018.6.25 周一</h1><ul>
-<li><p>td标签对其内部文字进行换行</p>
-<ul>
-<li><p>word-wrap:设置或检索当当前行超过指定容器的边界时是否断开转行<br>取值： </p>
-<p>  normal :　 默认值。允许内容顶开指定的容器边界 </p>
-<p>  break-word :　 内容将在边界内换行。如果需要，词内换行( word-break )也将发生</p>
-</li>
-<li><p>word-break:设置或检索对象内文本的字内换行行为。尤其在出现多种语言时 </p>
-<p>  取值 </p>
-<p>  normal :　 默认值。允许在词间换行 </p>
-<p>  break-all :　 该行为与亚洲语言的 normal 相同。也允许非亚洲语言文本行的任意字内断开。该值适合包含一些非亚洲文本的亚洲文本 </p>
-<p>  keep-all :　 与所有非亚洲语言的 normal 相同。对于中文，韩文，日文，不允许字断开。适合包含少量亚洲文本的非亚洲文本</p>
-</li>
-</ul>
-</li>
-<li><p>vue的filters的使用</p>
-<pre><code>  1. 
-  (abd | myMethod(key))
-  2. v-model=&quot;abd | myMethod(key)&quot;
-
-  filters: {
-      myMethod(value, key) {
-          处理代码块
-      }
-  }
-</code></pre></li>
-<li>映射关系在视觉上代码量少很多，进行开发的时候需要对其进行良好的说明，使后来合作者或者迭代者能够很好的维护和阅读</li>
-<li>在filters里面最好不要调用method里面的函数或者异步获取后端数据（做请求）</li>
-</ul>
-<hr>
-<h1 id="2018-7-10-周二"><a href="#2018-7-10-周二" class="headerlink" title="2018.7.10 周二"></a>2018.7.10 周二</h1><ul>
-<li>class和style支持的动态绑定适用于数组、对象，在对他进行判断或者处理时可以很好的结合计算属性进行处理；</li>
-<li>动态绑定style时，会对其浏览器的类型自动添加前缀，很多css属性，如：transform、text-shadow等；</li>
-<li>vue会高效的复用相同的组件，这是一种很好的减少渲染的技巧，当我们需要不复用的时候我们只需要在我们想要的元素加上不同的key值就能达到效果；</li>
-<li>v-if和v-show都能达到影藏的效果，v-if可以使用v-else-if、v-else进行多级判断，也能使用在<template>中，v-show则不然；</template></li>
-</ul>
-<hr>
-<h1 id="2018-7-11-周三"><a href="#2018-7-11-周三" class="headerlink" title="2018.7.11 周三"></a>2018.7.11 周三</h1><ul>
-<li>input标签的@blur事件在输入框失去焦点时展示提示消息</li>
-<li><p>vue将表格数据导出Excel(下载好Blob.js和Export2Excel.js放在vendor文件夹下),在build—-webpack.base.conf.js中resolve的alias加入 ‘vendor’: path.resolve(__dirname, ‘../src/vendor’),</p>
-<pre><code>      npm install -S file-saver xlsx
-      npm install -D script-loader
-</code></pre><p>  导出Excel的两个方法（函数）：</p>
-<pre><code>      export2excel() {
-          require.ensure([], () =&gt; {
-             const { export_json_to_excel } = require(&#39;../../vendor/Export2Excel&#39;);
-             const tHeader = [&#39;&#39;, &#39;&#39;, &#39;&#39;];//表头信息数组
-             const filterVal = [&#39;&#39;, &#39;&#39;, &#39;&#39;];//对应表头数据的key
-             const list = this.tableData;//表头数据
-             const data = this.formatJson(filterVal, list);
-             export_json_to_excel(tHeader, data, &quot;Excel的文件名&quot;);
-          });
-      }
-
-      formatJson(filterVal, jsonData){
-          return jsonData.map(v =&gt; filterVal.map(j =&gt; v[j]);
-      }
-</code></pre></li>
-<li><p>父组件向子组件传递数据时，当时静态数据子组件可以直接获取，当父组件通过异步请求后端数据时，需要在子组件中使用watch监听数据的改变，根据导致的问题暂且理解为数组的引用赋值导致的：</p>
-<pre><code>      var a = [];//父组件的data中
-      var a = b; //b为父组件异步请求的数据
-      var c = a;//c子组件的props
-</code></pre></li>
-</ul>
-<hr>
-<h1 id="2018-7-23-周一"><a href="#2018-7-23-周一" class="headerlink" title="2018.7.23 周一"></a>2018.7.23 周一</h1><ul>
-<li>warmserver添加php7.2版本出现track_eror:在php.init文件中将display_error=Off;</li>
-<li>laravel框架验证注册和登录使用Auth的学习；</li>
-<li>框架也实现很多功能如自动生成测试种子数据；</li>
-</ul>
-<hr>
-<h1 id="2018-7-24-周二"><a href="#2018-7-24-周二" class="headerlink" title="2018.7.24 周二"></a>2018.7.24 周二</h1><ul>
-<li>koa的cookie不能直接设置中文需要借助Buff类转换为base64进行处理；</li>
-<li>vue的session通过服务器创建，在第一次请求时服务器将key作为cookie传给客户端，服务器再次请求将自动带上此cookie，这时服务器通过此key值将session中的value传给客户端；</li>
-<li>vue中的过滤器不能直接在内部获取data中的数据和methods中的方法，需要获取data实例中的数据一种是通过Vue的实例获取（用的少）另外一种则是在过滤器中直接通过参数传递即可；</li>
-</ul>
-<hr>
-<h1 id="2018-7-25-周三"><a href="#2018-7-25-周三" class="headerlink" title="2018.7.25 周三"></a>2018.7.25 周三</h1><ul>
-<li><p>行内filter</p>
-<pre><code>  &lt;template&gt;
-      &lt;div :style=&quot;{color:$options.filters.txtToColor(msg)}&quot;&gt;&lt;/div&gt;
-      &lt;!-- 行内filter --&gt;
-  &lt;/template&gt;
-
-  import { txtToColor } from &#39;/path/to/filters.js&#39;
-      export default {
-          name:&#39;a&#39;,
-          data(){
-              return{
-                  msg:123,
-                  obj:{
-                      msg:321
-                  }
-              }
-          },
-          filters:{
-              txtToColor
-          },
-          watch:{
-              &#39;obj.msg&#39;(newV,oldV){ //监听对象里的属性
-
-              }
-          }
-      }
-</code></pre></li>
-<li><p>配置打包后项目放在服务器哪个目录后</p>
-<pre><code>  const router = new Router({
-      //此处可以利用node环境变量来设置打包后项目放在服务器某个目录后，路由的根路径配置
-      base: process.env.NODE_ENV===&#39;development&#39;?&#39;/&#39;:&#39;/some/dir/&#39;,
-      //...routes
-  });
-  //很多人把beforeEach写到main.js
-  router.beforeEach((from,to,next)=&gt;{
-      //...某些拦截操作，是否登录权限等
-      next()
-  });
-</code></pre></li>
-<li><p>每一层子路由，就需要多一层router-view，如果只是希望浏览器的url作为语义，可以使用alias</p>
-<pre><code>  const router = new Router({
-      routes:[
-          {
-              path:&#39;/a&#39;,
-              component:A,
-              children:[
-                  {
-                      path:&#39;c&#39;,
-                  }
-              ]
-          },
-          {
-              path:&#39;/b&#39;,
-              component:B,
-              alias:&#39;/a/c&#39;//这样当路径为/a/c时  页面显示为B，router-view也会对应根路由
-          }
-      ]
-  });
-</code></pre></li>
-<li><p>js懒加载</p>
-<pre><code>  //router.js
-  const router = new Router({
-      routes:[
-          {
-              path:&#39;/a&#39;,
-              component:()=&gt;import(&#39;path/to/A.vue&#39;)
-          }
-      ]
-  });
-  //package.json
-  &quot;devDependencies&quot;:{
-      //...
-      &quot;babel-plugin-syntax-dynamic-import&quot;: &quot;^6.18.0&quot;
-      //...
-  }
-  //.babelrc
-  &quot;plugins&quot;:[&quot;syntax-dynamic-import&quot;]
-</code></pre></li>
-<li><p>vuex一个状态(数据)管理官方插件，高效管理全局数据，并且注入vue实例，让所有组件可以轻松读写全局数据，让所有组件直接共享状态完成通信。</p>
-<pre><code>   strict:process.env.NODE_ENV===&quot;development&quot;,//开发环境开启严格模式
-   //***.vue
-  import {mapState,mapAction,mapMutation} from &#39;vuex&#39;
-  //将vuex的方法注入到组件中，使用更方便
-  export default {
-      computed:{
-          ...mapState(&#39;moduleA&#39;,{
-              test1:&#39;test&#39;
-          }),
-          ...mapState({//vuex的根状态
-              test2:&#39;test&#39;
-          })
-      },
-      method:{
-          ...mapMutation(&#39;moduleA&#39;,{
-              testCommit1:&quot;testCommit&quot;
-          }),
-          ...mapMutation({
-              testCommit2:&quot;testCommit&quot;
-          })
-          ...mapAction(&#39;moduleA&#39;,{
-              testAction1:&quot;testAction&quot;
-          }),
-          ...mapAction({
-              testAction2:&quot;testAction&quot;
-          })
-      },
-      mounted(){
-          this.testCommit1();//===this.$store.commit(&#39;moduleA/testCommit&#39;)
-          this.testCommit2();//===this.$store.commit(&#39;testCommit&#39;)
-          this.testAction1();//===this.$store.dispatch(&#39;moduleA/testAction&#39;)
-          this.testAction2();//===this.$store.dispatch(&#39;testAction&#39;)
-      }
-  }
-</code></pre></li>
-<li><p>组件的缓存，内部的常用钩子函数也不会执行，只有利用专用的2个钩子去处理缓存的组件逻辑。</p>
-<pre><code>  export default{
-      activated(){
-          //唤醒时
-      },
-      deactivated(){
-          //睡眠时
-      }
-  }
-</code></pre></li>
-<li><p>记录常用的node包</p>
-<p>  @tweenjs/tween.js 一个js动画库</p>
-<p>  axios 支持promise的http库</p>
-<p>  qs 数据格式转换插件，配合axios使用</p>
-<p>  crypto-js 各种加密，没什么实际安全作用</p>
-<p>  prismjs 语法高亮插件</p>
-<p>  vue-lazyload 图片懒加载，功能很全</p>
-<p>  vue-meta 组件中动态修改head标签里面的内容</p>
-<p>  babel-plugin-equire echarts按需加载插件，优化写法，默认会携带指定版本的echarts，建议自行安装需要的版本覆盖</p>
-<p>  webpack-bundle-analyzer 打包完成后显示体积相关信息，可以了解是否重复加载,哪些文件过大等</p>
-<p>  以上来源：</p>
-<ul>
-<li>作者：chavesgu</li>
-<li>链接：<a href="https://juejin.im/post/5b56981b6fb9a04fd4509b76" target="_blank" rel="noopener">https://juejin.im/post/5b56981b6fb9a04fd4509b76</a></li>
-<li>来源：掘金</li>
-</ul>
-</li>
-</ul>
-<hr>
-<h1 id="2018-8-1-周三"><a href="#2018-8-1-周三" class="headerlink" title="2018.8.1 周三"></a>2018.8.1 周三</h1><ul>
-<li><p>js表格排序</p>
-<ul>
-<li>对列名绑定事件</li>
-<li>获取列名对排序desc进行判断</li>
-<li><p>使用sort对其排序</p>
-<pre><code>  changeSortByColumn(columnName) {
-      if(columnName === this.sortColumn) {
-          this.desc = !this.desc;
-      }else {
-          this.sortColumn = columnName;
-          this.desc = true;
-      }
-      this.sortByColumn(this.tableData);
-  }
-
-  sortByColumn(data) {
-      return data.sort(keysrt(this.sortColumn, this.desc));
-  }
-
-  keysrt(key, desc) {
-      return function (a, b) {
-          if(desc) {
-              if(a[key] &gt; b[key]) {
-                  return 1;
-              }else if(a[key] &lt; b[key]) {
-                  return -1;
-              }else {
-                  return 0;
-              }
-          }else {
-              if(a[key] &gt; b[key]) {
-                  return -1;
-              }else if(a[key] &lt; b[key]) {
-                  return 1;
-              }else {
-                  return 0;
-              }
-          }
-      }
-  }
-</code></pre></li>
-</ul>
-</li>
-<li>开始着手于基于koa-vue-reactnative构建一个前后端系统</li>
-</ul>
-<hr>
-<h1 id="2018-8-16-周四"><a href="#2018-8-16-周四" class="headerlink" title="2018.8.16 周四"></a>2018.8.16 周四</h1><ul>
-<li><p>阿里云服务器部署（Windows 2008 server）</p>
-<ul>
-<li>购买完毕设置远程连接此时需要打开gpedit.msc，打不开的则直接打开注册表运行regedit，然后找到HKEY_LOCAL_MACHINE/software/microsoft/windows/currentversion/policies/system/credssp/parameters/AllowEncryptionOracle设置值为2；</li>
-<li>安装warmserver之前需要安装visual studio update不然会报找出到找不到一个dll文件；</li>
-<li>在warmserver的www中部署项目部署完毕需要添加alias方能生效；</li>
-<li>对服务器的防火墙进行设置，外网的配置中设置允许访问；</li>
-<li>对Apache进行请求设置，设置为允许所有请求默认为local；</li>
-<li>先在内网对项目进行测试访问，成功则将localhost替换为服务器ip或者域名即可。</li>
-</ul>
-</li>
-</ul>
-<hr>
-<h1 id="2018-10-13-周二"><a href="#2018-10-13-周二" class="headerlink" title="2018.10.13 周二"></a>2018.10.13 周二</h1><ul>
-<li><p>关于js64位浮点类型：</p>
-<ul>
-<li>符号位1位；</li>
-<li>指数位11位；</li>
-<li>小数位52位，其中小数位不包括1.xxxx之中的1.</li>
-</ul>
-</li>
-<li><p>修改谷歌浏览器默认的scrollbar：</p>
-<pre><code>  ::-webkit-scrollbar {
-      /*滚动条整体样式*/
-      width: 6px;
-      /*高宽分别对应横竖滚动条的尺寸*/
-      height: 1px;
-  }
-
-  ::-webkit-scrollbar-thumb {
-      /*滚动条里面小方块*/
-      border-radius: 10px;
-      box-shadow: inset 0 0 5px rgba(0, 0, 0, 0.2);
-      -webkit-box-shadow: inset 0 0 5px rgba(0, 0, 0, 0.2);
-      background: #f2f2f2;
-  }
-
-  ::-webkit-scrollbar-track {
-      /*滚动条里面轨道*/
-      display: none;
-  }
-</code></pre></li>
-<li><p>webpack的require.context统一导入模块：</p>
-<pre><code>  let repAll = require.context(&#39;./&#39;, false, &#39;/\.js/g&#39;);
-  let modules = reqAll.keys().map(reqAll);
-</code></pre></li>
-<li><p>HTML的5个转义字符：</p>
-<ul>
-<li>HTML的&lt; &gt;&amp;&quot;&copy;分别是&lt;，&gt;，&amp;，”，©;的转义字符</li>
-</ul>
-</li>
-</ul>
-<hr>
-<h1 id="2018-12-28-周五"><a href="#2018-12-28-周五" class="headerlink" title="2018.12.28 周五"></a>2018.12.28 周五</h1><ul>
-<li><p>移动端适配</p>
-<ul>
-<li>三个关键指标：pageX/Y、clientX/Y、screenX/Y;</li>
-</ul>
-</li>
-</ul>
-<hr>
-<h1 id="2018-1-2-周二"><a href="#2018-1-2-周二" class="headerlink" title="2018.1.2 周二"></a>2018.1.2 周二</h1><ul>
-<li>关于z-index的层级关系，一共有七个层级：border和background、负值、块级元素、浮动元素、行内元素、z-index为0、zindex为正值；</li>
-<li>关于层叠层和层叠上下文，当对元素设置了定位属性就会创建一个层叠上下文，每个层叠上下文互不影响，其内部的元素也没有可比性；</li>
-<li>对于可变的状态需要小心多加考虑；</li>
-</ul>
-<hr>
-<h1 id="2019-6-18"><a href="#2019-6-18" class="headerlink" title="2019.6.18"></a>2019.6.18</h1><ul>
-<li>关于table的td限制宽度的问题：可以在td里面加一个行内元素然后设置宽度以及word-break:break-word/break-all;</li>
-<li>angular英雄列表项目实践；</li>
-<li>父子组件传值；</li>
-<li>rpa（机器流程自动化）</li>
-</ul>
-
-          
-        
-      
-    </div>
-    
-    
-    
-
-    
-
-    
-
-    
-
-    <footer class="post-footer">
-      
-
-      
-
-      
-
-      
-      
-        <div class="post-eof"></div>
-      
-    </footer>
-  </div>
-  
-  
-  
-  </article>
-
-
-    
-      
-
-  
-
-  
-  
-  
-
-  <article class="post post-type-normal" itemscope itemtype="http://schema.org/Article">
-  
-  
-  
-  <div class="post-block">
-    <link itemprop="mainEntityOfPage" href="http://bentutu.github.io/2018/02/28/移动自适应布局实现/">
-
-    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
-      <meta itemprop="name" content="BenTuTu">
-      <meta itemprop="description" content="">
-      <meta itemprop="image" content="/images/avatar.gif">
-    </span>
-
-    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
-      <meta itemprop="name" content="bentutu">
-    </span>
-
-    
-      <header class="post-header">
-
-        
-        
-          <h1 class="post-title" itemprop="name headline">
-                
-                <a class="post-title-link" href="/2018/02/28/移动自适应布局实现/" itemprop="url">移动自适应布局实现</a></h1>
-        
-
-        <div class="post-meta">
-          <span class="post-time">
-            
-              <span class="post-meta-item-icon">
-                <i class="fa fa-calendar-o"></i>
-              </span>
-              
-                <span class="post-meta-item-text">Posted on</span>
-              
-              <time title="Post created" itemprop="dateCreated datePublished" datetime="2018-02-28T16:08:32+08:00">
-                2018 2 28
-              </time>
-            
-
-            
-
-            
-          </span>
-
-          
-
-          
-            
-          
-
-          
-          
-
-          
-
-          
-
-          
-
-        </div>
-      </header>
-    
-
-    
-    
-    
-    <div class="post-body" itemprop="articleBody">
-
-      
-      
-
-      
-        
-          
-            <h1 id="一、使用easy-mock模拟数据"><a href="#一、使用easy-mock模拟数据" class="headerlink" title="一、使用easy mock模拟数据"></a>一、使用easy mock模拟数据</h1>   
-<p>   <a href="http://www.easy-mock.com/mock/5a09aaeb7b68855a07f77882/ajaxWriterData/getWriterData" target="_blank" rel="noopener">easy mock链接地址</a></p>
-<h1 id="二、自己写移动自适应布局"><a href="#二、自己写移动自适应布局" class="headerlink" title="二、自己写移动自适应布局"></a>二、自己写移动自适应布局</h1><ul>
-<li><p>自己编写主要是利用rem进行宽度栅格布局：</p>
-<pre><code> html {
-      /* 相当于一个界面适配器，pc以及移动端都可以进行设置 */
-      font-size: 37.5px;
-  }
-
-  .box, .box1, .box2 {
-      /* rem为相对单位 适用于移动开发 相对于根源即为html */
-      width: 10rem;
-      height: 3rem;
-      background-color: red;
-  }
-
-  .box1 {
-      background-color: blue;
-      width: 3rem;
-  }
-
-  .box2 {
-      width: 7rem;
-      background-color: pink;
-  }
-   .box1, .box2 {
-       /* inline 元素不能设置宽高 */
-       /* bug与旁边元素会有一些间隙 例如换行 */
-       display: inline-block;
-   }
-</code></pre></li>
-<li><p>body盒子的摆放：</p>
-<pre><code>  &lt;div class=&quot;box&quot;&gt;&lt;/div&gt;
-  &lt;div class=&quot;box1&quot;&gt;&lt;/div&gt;&lt;div class=&quot;box2&quot;&gt;&lt;/div&gt;         
-</code></pre><p>   <strong> 注意:此时的box1和box2需要中间没有缝隙也就是空格换行等都不能出现，如果出现则出现不能实现</strong><br>   <strong>      自动适应布局的要求，这个可以用代码自己实现一下效果。</strong></p>
-<ul>
-<li><p>效果图：<br>  <img src="https://github.com/BenTuTu/BenTuTu.github.io/tree/master/images/zzpic11760_s.jpg" alt=""></p>
-<p>变大时效果：</p>
-<p><img src="/2018/02/28/移动自适应布局实现/img" alt="picture.jpg"></p>
-</li>
-</ul>
-</li>
-</ul>
-<p>#js实现掘金个人文章的简单移动布局：</p>
-<ul>
-<li><p>js框架</p>
-<pre><code>   &lt;script src=&quot;http://g.tbcdn.cn/mtb/lib-flexible/0.3.4/??    
-   flexible_css.js,flexible.js&quot;&gt;&lt;/script&gt;
-</code></pre></li>
-<li><p>界面布局：</p>
-<pre><code>  &lt;div id=&quot;app&quot;&gt;
-  &lt;div class=&quot;authordmassage&quot; id=&quot;authord&quot;&gt;
-      &lt;img src=&quot;&quot; alt=&quot;&quot; class=&quot;authordphoto&quot;&gt;
-      &lt;a href=&quot;&quot;&gt;&lt;/a&gt;
-      &lt;span id=&quot;authordid&quot; class=&quot;authordidclass&quot;&gt;&lt;/span&gt;
-      &lt;span id=&quot;allcontent&quot; class=&quot;allcontentclass&quot;&gt;&lt;/span&gt;
-  &lt;/div&gt;
-  &lt;div class=&quot;authorartical&quot; id=&quot;mainlib&quot;&gt;
-      &lt;ul&gt;
-          &lt;li id=&quot;passageimage1&quot;&gt;
-              &lt;img src=&quot;&quot; alt=&quot;&quot;&gt;
-              &lt;a href=&quot;&quot;&gt;&lt;/a&gt;
-          &lt;/li&gt;
-          &lt;li id=&quot;passageimage2&quot; class=&quot;passageimage2&quot;&gt;
-              &lt;img src=&quot;&quot; alt=&quot;&quot;&gt;
-              &lt;a href=&quot;&quot;&gt;&lt;/a&gt;
-          &lt;/li&gt;
-      &lt;/ul&gt;
-  &lt;/div&gt;
-  &lt;/div&gt;
-</code></pre></li>
-<li><p>使用jquery实现数据获取和用级联设置获取的数据到前台显示：</p>
-<pre><code>  ```$(function () {
-      $.getJSON(&quot;http://www.easy-mock.com/mock/5a09aaeb7b68855a07f77882/ajaxWriterData/getWriterData&quot;, function (data) {
-          console.log(data.data.passageImage.imageone);
-          $(&#39;#authord&#39;).find(&#39;img&#39;).attr(&#39;src&#39;, data.data.author.avatar);
-          $(&#39;#authord&#39;).find(&#39;a&#39;).text(data.data.author.authorname);
-          $(&#39;#authord&#39;).find(&#39;#authordid&#39;).text(data.data.author.authorID);
-          $(&#39;#authord&#39;).find(&#39;#allcontent&#39;).text(data.data.author.allcontent);
-          // console.log($(&#39;#mainlib&#39;).find(&#39;ul&#39;).find(&#39;li&#39;).find(&#39;#passageimage1&#39;));
-          //获取文章信息
-          $(&#39;#mainlib&#39;).find(&#39;ul&#39;).find(&#39;#passageimage1&#39;).find(&#39;a&#39;).text(data.data.artical[0].title);
-          $(&#39;#mainlib&#39;).find(&#39;ul&#39;).find(&#39;#passageimage1&#39;).find(&#39;img&#39;).attr(&#39;src&#39;, data.data.passageImage.imageone);
-          $(&#39;#mainlib&#39;).find(&#39;ul&#39;).find(&#39;#passageimage2&#39;).find(&#39;a&#39;).text(data.data.artical[1].title);
-          $(&#39;#mainlib&#39;).find(&#39;ul&#39;).find(&#39;#passageimage2&#39;).find(&#39;img&#39;).attr(&#39;src&#39;, data.data.passageImage.imagetwo);
-          })
-      })```
-</code></pre></li>
-<li><p>效果图：</p>
-</li>
-</ul>
-<pre><code>   ![clipboard.png](/img/bVYFCd)
-</code></pre><ul>
-<li>文件：<pre><code>  &lt;script src=&quot;https://cdn.bootcss.com/jquery/3.2.1/jquery.js&quot;&gt;&lt;/script&gt;
- [jquery文件版本下载地址][2]    
-</code></pre><strong> 此次的关于移动端自适应学习和分享就是这些，望看到的伙伴和学者一起学习和提出你们宝贵的建议 </strong></li>
-</ul>
-
-          
-        
-      
-    </div>
-    
-    
-    
-
-    
-
-    
-
-    
-
-    <footer class="post-footer">
-      
-
-      
-
-      
-
-      
-      
-        <div class="post-eof"></div>
-      
-    </footer>
-  </div>
-  
-  
-  
-  </article>
-
-
-    
-      
-
-  
-
-  
-  
-  
-
-  <article class="post post-type-normal" itemscope itemtype="http://schema.org/Article">
-  
-  
-  
-  <div class="post-block">
-    <link itemprop="mainEntityOfPage" href="http://bentutu.github.io/2018/01/18/hexo-grammar/">
-
-    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
-      <meta itemprop="name" content="BenTuTu">
-      <meta itemprop="description" content="">
-      <meta itemprop="image" content="/images/avatar.gif">
-    </span>
-
-    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
-      <meta itemprop="name" content="bentutu">
-    </span>
-
-    
-      <header class="post-header">
-
-        
-        
-          <h1 class="post-title" itemprop="name headline">
-                
-                <a class="post-title-link" href="/2018/01/18/hexo-grammar/" itemprop="url">Hexo grammar</a></h1>
-        
-
-        <div class="post-meta">
-          <span class="post-time">
-            
-              <span class="post-meta-item-icon">
-                <i class="fa fa-calendar-o"></i>
-              </span>
-              
-                <span class="post-meta-item-text">Posted on</span>
-              
-              <time title="Post created" itemprop="dateCreated datePublished" datetime="2018-01-18T14:44:51+08:00">
-                2018 1 18
-              </time>
-            
-
-            
-
-            
-          </span>
-
-          
-
-          
-            
-          
-
-          
-          
-
-          
-
-          
-
-          
-
-        </div>
-      </header>
-    
-
-    
-    
-    
-    <div class="post-body" itemprop="articleBody">
-
-      
-      
-
-      
-        
-          
-            <p>Welcome to <a href="https://hexo.io/" target="_blank" rel="noopener">Hexo</a>! This is your very first post. Check <a href="https://hexo.io/docs/" target="_blank" rel="noopener">documentation</a> for more info. If you get any problems when using Hexo, you can find the answer in <a href="https://hexo.io/docs/troubleshooting.html" target="_blank" rel="noopener">troubleshooting</a> or you can ask me on <a href="https://github.com/hexojs/hexo/issues" target="_blank" rel="noopener">GitHub</a>.</p>
-<h2 id="Quick-Start"><a href="#Quick-Start" class="headerlink" title="Quick Start"></a>Quick Start</h2><h3 id="Create-a-new-post"><a href="#Create-a-new-post" class="headerlink" title="Create a new post"></a>Create a new post</h3><pre><code class="bash">$ hexo new &quot;My New Post&quot;
-</code></pre>
-<p>More info: <a href="https://hexo.io/docs/writing.html" target="_blank" rel="noopener">Writing</a></p>
-<h3 id="Run-server"><a href="#Run-server" class="headerlink" title="Run server"></a>Run server</h3><pre><code class="bash">$ hexo server
-</code></pre>
-<p>More info: <a href="https://hexo.io/docs/server.html" target="_blank" rel="noopener">Server</a></p>
-<h3 id="Generate-static-files"><a href="#Generate-static-files" class="headerlink" title="Generate static files"></a>Generate static files</h3><pre><code class="bash">$ hexo generate
-</code></pre>
-<p>More info: <a href="https://hexo.io/docs/generating.html" target="_blank" rel="noopener">Generating</a></p>
-<h3 id="Deploy-to-remote-sites"><a href="#Deploy-to-remote-sites" class="headerlink" title="Deploy to remote sites"></a>Deploy to remote sites</h3><pre><code class="bash">$ hexo deploy
-</code></pre>
-<p>More info: <a href="https://hexo.io/docs/deployment.html" target="_blank" rel="noopener">Deployment</a></p>
-
-          
-        
-      
-    </div>
-    
-    
-    
-
-    
-
-    
-
-    
-
-    <footer class="post-footer">
-      
-
-      
-
-      
-
-      
-      
-        <div class="post-eof"></div>
-      
-    </footer>
-  </div>
-  
-  
-  
-  </article>
-
-
-    
-  </section>
-
-  
-
-
-          </div>
-          
-
-
-          
-
-        </div>
-        
-          
-  
-  <div class="sidebar-toggle">
-    <div class="sidebar-toggle-line-wrap">
-      <span class="sidebar-toggle-line sidebar-toggle-line-first"></span>
-      <span class="sidebar-toggle-line sidebar-toggle-line-middle"></span>
-      <span class="sidebar-toggle-line sidebar-toggle-line-last"></span>
-    </div>
-  </div>
-
-  <aside id="sidebar" class="sidebar">
-    
-    <div class="sidebar-inner">
-
-      
-
-      
-
-      <section class="site-overview-wrap sidebar-panel sidebar-panel-active">
-        <div class="site-overview">
-          <div class="site-author motion-element" itemprop="author" itemscope itemtype="http://schema.org/Person">
-            
-              <p class="site-author-name" itemprop="name">BenTuTu</p>
-              <p class="site-description motion-element" itemprop="description"></p>
-          </div>
-
-          <nav class="site-state motion-element">
-
-            
-              <div class="site-state-item site-state-posts">
-              
-                <a href="/archives/">
-              
-                  <span class="site-state-item-count">3</span>
-                  <span class="site-state-item-name">posts</span>
-                </a>
-              </div>
-            
-
-            
-
-            
-
-          </nav>
-
-          
-
-          
-
-          
-          
-
-          
-          
-
-          
-
-        </div>
-      </section>
-
-      
-
-      
-
-    </div>
-  </aside>
-
-
-        
-      </div>
-    </main>
-
-    <footer id="footer" class="footer">
-      <div class="footer-inner">
-        <div class="copyright">&copy; <span itemprop="copyrightYear">2019</span>
-  <span class="with-love">
-    <i class="fa fa-user"></i>
-  </span>
-  <span class="author" itemprop="copyrightHolder">BenTuTu</span>
-
-  
-</div>
-
-
-  <div class="powered-by">Powered by <a class="theme-link" target="_blank" href="https://hexo.io">Hexo</a></div>
-
-
-
-  <span class="post-meta-divider">|</span>
-
-
-
-  <div class="theme-info">Theme &mdash; <a class="theme-link" target="_blank" href="https://github.com/iissnan/hexo-theme-next">NexT.Muse</a> v5.1.4</div>
-
-
-
-
-        
-
-
-
-
-
-
-
-        
-      </div>
-    </footer>
-
-    
-      <div class="back-to-top">
-        <i class="fa fa-arrow-up"></i>
-        
-      </div>
-    
-
-    
-
-  </div>
-
-  
-
-<script type="text/javascript">
-  if (Object.prototype.toString.call(window.Promise) !== '[object Function]') {
-    window.Promise = null;
-  }
-</script>
-
-
-
-
-
-
-
-
-
-  
-
-
-
-
-
-
-
-
-
-
-
-
-  
-  
-    <script type="text/javascript" src="/lib/jquery/index.js?v=2.1.3"></script>
-  
-
-  
-  
-    <script type="text/javascript" src="/lib/fastclick/lib/fastclick.min.js?v=1.0.6"></script>
-  
-
-  
-  
-    <script type="text/javascript" src="/lib/jquery_lazyload/jquery.lazyload.js?v=1.9.7"></script>
-  
-
-  
-  
-    <script type="text/javascript" src="/lib/velocity/velocity.min.js?v=1.2.1"></script>
-  
-
-  
-  
-    <script type="text/javascript" src="/lib/velocity/velocity.ui.min.js?v=1.2.1"></script>
-  
-
-  
-  
-    <script type="text/javascript" src="/lib/fancybox/source/jquery.fancybox.pack.js?v=2.1.5"></script>
-  
-
-
-  
-
-
-  <script type="text/javascript" src="/js/src/utils.js?v=5.1.4"></script>
-
-  <script type="text/javascript" src="/js/src/motion.js?v=5.1.4"></script>
-
-
-
-  
-  
-
-  
-
-  
-
-
-  <script type="text/javascript" src="/js/src/bootstrap.js?v=5.1.4"></script>
-
-
-
-  
-
-
-  
-
-
-
-
-	
-
-
-
-
-
-  
-
-
-
-
-
-  
-
-
-
-
-
-
-
-
-
-
-
-
-  
-
-
-
-
-
-  
-
-  
-
-  
-
-  
-  
-
-  
-
-  
-
-  
-
-</body>
 </html>
