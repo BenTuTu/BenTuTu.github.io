@@ -87,8 +87,12 @@
     ['步伐大师','15 球接住 10 球过关。用 ← ↓ → 选左中右，再按空格击球。接住 12 / 15 球获二星 / 三星。','#225990','#ffd456'],
     ['攻防转换','先得 11 分。进圈时按 W 高远或 A 吊球，交替调动对手得分。净胜 4 / 8 分获二星 / 三星。','#514479','#fa8dd3'],
     ['极限防守','坚守 60 秒，最多漏 5 球。完美防守让下一球减速，三连击解锁反击。漏球 ≤ 3 / 0 获二星 / 三星。','#803b33','#ffbc54'],
-    ['巅峰对决','方向键选位，W 高远、A 吊球、S 跳杀。21 分制，领先 2 分或先到 30 获胜。净胜 5 / 10 分获二星 / 三星。','#15476a','#ffdb77']
+    ['巅峰对决','方向键选位，W 高远、A 吊球、S 跳杀。21 分制，领先 2 分或先到 30 获胜。净胜 5 / 10 分获二星 / 三星。','#15476a','#ffdb77'],
+    ['自由模式','每局先到 15 分，三局两胜。自动跑位，四种技能无需蓄力。金环前按 S 跳杀，绿环内按 W、A 或 D。','#155773','#ffad76']
   ]
+  const freeStage = 6
+  const sliceShot = game.querySelector('#sliceShot')
+  let free, setsWon, setsLost, setScores
   const levels = game.querySelector('#levels')
   const next = game.querySelector('#next')
   const stamina = game.querySelector('#stamina')
@@ -101,21 +105,21 @@
   let stage, manual, duel, player, side, returns, faults, mine, rival, previousShot, shot
   let deadline, duration, result, pace, slowed, winner, lastFrame
   let energy, rescue, rally, feint
-  const unlocked = index => index <= 1 || !!records[index-1].stars
-  const preferred = () => stages.findLastIndex((_, index) => unlocked(index))
+  const unlocked = index => index === freeStage || index <= 1 || !!records[index-1].stars
+  const preferred = () => stages.findLastIndex((_, index) => index !== freeStage && unlocked(index))
   const required = () => stage === 4 ? 3 : 2
   const aligned = () => !manual || Math.abs(player-lane) < .07
   const playing = () => ['windup','incoming','return'].includes(phase)
 
   function menu() {
     levels.replaceChildren()
-    for (const index of [1,2,3,4,5,0]) {
+    for (const index of [freeStage,1,2,3,4,5,0]) {
       const button = document.createElement('button')
       button.disabled = !unlocked(index)
       button.setAttribute('aria-current', String(index === stage))
-      button.textContent = index ? '0' + index : '经典'
+      button.textContent = index === freeStage ? '自由' : index ? '0' + index : '经典'
       const stars = document.createElement('small')
-      stars.textContent = button.disabled ? '未解锁' : index ? '★'.repeat(records[index].stars || 0).padEnd(3,'☆') : '10 球'
+      stars.textContent = index === freeStage ? '15 分' : button.disabled ? '未解锁' : index ? '★'.repeat(records[index].stars || 0).padEnd(3,'☆') : '10 球'
       button.append(stars)
       button.onclick = () => { if (stage !== index) select(index) }
       levels.append(button)
@@ -130,7 +134,11 @@
   function reset() {
     move(0)
     energy = 100
-    rescue = stage >= 3
+    rescue = !free && stage >= 3
+    if (phase !== 'interval') {
+      setsWon = setsLost = 0
+      setScores = []
+    }
     rally = 0
     feint = false
     stamina.hidden = !manual
@@ -146,8 +154,9 @@
 
   function select(index) {
     stage = index
+    free = stage === freeStage
     manual = stage === 2 || stage === 5
-    duel = stage === 3 || stage === 5
+    duel = free || stage === 3 || stage === 5
     phase = 'ready'
     started = performance.now()
     reset()
@@ -156,6 +165,7 @@
     tip.textContent = stages[stage][1] + (manual ? ' 回中恢复体力。' : '')
     moves.forEach(button => button.hidden = !manual)
     clearShot.hidden = dropShot.hidden = !duel
+    sliceShot.hidden = !free
     power.hidden = stage === 1
     strike.textContent = '开始挑战'
     scoreboard()
@@ -168,7 +178,12 @@
     const items = duel ? [['我方',mine],['对手',rival]]
       : stage === 4 ? [['倒计时',remaining+'s'],['漏接',faults+'/5']]
       : [['来球',ball+(stage===2?'/15':'/10')],stage ? ['接到',returns] : ['得分',score]]
-    items.push(['连击',combo],['最高',stage ? records[stage].best || 0 : best])
+    if (free) {
+      const completed = phase === 'interval' || phase === 'finished'
+      const currentSet = setScores.length + (completed ? 0 : 1)
+      items.push(['局分',setsWon+'–'+setsLost],['第',currentSet+'局'])
+    }
+    else items.push(['连击',combo],['最高',stage ? records[stage].best || 0 : best])
     for (const [index,element] of [...game.querySelectorAll('.scores b')].entries()) {
       element.previousSibling.textContent = items[index][0] + ' '
       element.textContent = items[index][1]
@@ -176,12 +191,21 @@
   }
 
   function updatePower() {
+    if (free) {
+      power.disabled = phase !== 'incoming' || armed
+      power.textContent = armed ? '已锁定' : '⚡ 杀球 S'
+      return
+    }
     power.disabled = stage === 1 || phase !== 'incoming' || charge < required() || armed
     power.textContent = armed ? '已锁定' : charge === required() ? (stage===4?'⚡ 反击 S':'⚡ 杀球 S') : '杀球 ' + charge + '/' + required()
   }
 
   function arm() {
-    if (power.disabled || progressAt(performance.now()) > smashTime) return
+    if (power.disabled) return
+    if (progressAt(performance.now()) > smashTime) {
+      if (free) swing('smash')
+      return
+    }
     armed = true
     tip.textContent = '已锁定来球，自动起跳扣杀！'
     updatePower()
@@ -197,7 +221,7 @@
     if (manual) lane = (Math.floor(Math.random()*3)-1)*.19
     const leader = Math.max(mine,rival)
     pace = ''
-    duration = [1660-ball*65,1850-ball*38,1900-ball*30,1550,1100,1770-32*Math.min(leader,21)][stage]
+    duration = free ? 1540 - Math.min(4,rally)*95 : [1660-ball*65,1850-ball*38,1900-ball*30,1550,1100,1770-32*Math.min(leader,21)][stage]
     if (stage === 4 || (stage === 5 && leader >= 8)) {
       const attack = Math.floor(Math.random()*3)
       pace = ['直线重杀','斜线重杀','劈吊'][attack]
@@ -216,11 +240,26 @@
       : stage === 4 ? (slowed ? '完美防守，来球减速！' : '注意快慢变化，进圈挥拍。')
       : '球头进绿环时点击球场或按空格挥拍。')
     if (stage === 5 && leader >= 15) tip.textContent = '决胜阶段，观察落点选位。' + (charge === 2 ? '可按 S 杀球。' : '交替使用高远和吊球。')
+    if (free) tip.textContent = previousShot === 'clear' ? '对手退到后场，试试 A 吊球或 D 滑板切对角。'
+      : previousShot === 'slice' || previousShot === 'drop' ? '对手压到网前，按 W 打后场。'
+      : '金环前按 S 跳杀，绿环内任选 W 高远、A 吊球、D 滑板或 S 杀球。'
     updatePower()
     scoreboard()
   }
 
   function finish() {
+    if (free) {
+      if (mine > rival) setsWon++
+      else setsLost++
+      setScores.push(mine+'–'+rival)
+      const complete = setsWon === 2 || setsLost === 2
+      phase = complete ? 'finished' : 'interval'
+      result = complete ? (setsWon === 2 ? '比赛胜利' : '比赛失利') : (mine > rival ? '本局获胜' : '本局失利')
+      tip.textContent = result+' · 局分 '+setsWon+'–'+setsLost+'　'+setScores.join(' / ')
+      strike.textContent = complete ? '再打一场' : '下一局'
+      scoreboard()
+      return
+    }
     phase = 'finished'
     if (stage) {
       const margin = mine-rival
@@ -264,7 +303,8 @@
   }
 
   function judge(point, now, jump = false) {
-    smashing = jump
+    if (free && jump) shot = 'smash'
+    smashing = jump || (free && shot === 'smash')
     armed = false
     impact = point
     const error = distance(point)
@@ -277,8 +317,8 @@
       rescue = false
       player = lane
     }
-    if (jump) energy = Math.max(0,energy-22)
-    charge = jump || !award || stage === 1 ? 0 : Math.min(required(), charge + 1)
+    if (jump && !free) energy = Math.max(0,energy-22)
+    charge = free || jump || !award || stage === 1 ? 0 : Math.min(required(), charge + 1)
     destination = award ? (opponentLane < -.06 ? .035 : -.16) : opponentLane
     message = jump ? '跳杀  +20' : award === 10 ? '完美  +10' : award ? '接到  +5' : point.top < 370 ? '太早了' : '晚了一点'
     if (award) returns++
@@ -288,6 +328,12 @@
     feint = stage === 5 && award === 10 && shot === 'drop'
     const counter = stage === 5 && rally >= 3 && award === 10
     winner = duel && award && (jump || counter || rally >= 5 || (previousShot === 'clear' && shot === 'drop') || (previousShot === 'drop' && shot === 'clear'))
+    if (free) {
+      if (shot === 'slice' && award) destination = lane >= 0 ? -.19 : .09
+      const short = kind => kind === 'drop' || kind === 'slice'
+      const changeDepth = previousShot === 'clear' && short(shot) || short(previousShot) && shot === 'clear'
+      winner = award && (changeDepth || rally >= 5 || (smashing && rally >= 2 && previousShot !== 'smash') || (shot === 'slice' && award === 10 && rally >= 2))
+    }
     if (duel) {
       if (winner) mine++
       if (!award) rival++
@@ -298,13 +344,17 @@
         else if (rally >= 5 && !jump) message = '多拍得分'
         rally = 0
       }
+      if (free && award) {
+        const name = {smash:jump?'跳杀':'杀球',slice:'滑板切对角',clear:'高远球',drop:'吊球',normal:'回球'}[shot]
+        message = name + (winner ? '得分' : ' · 对手接住')
+      }
     } else if (stage) message = !award ? message : jump ? '强力反击' : award === 10 ? '完美！' : '接到！'
     if (misplaced) message = '跑错方向'
     if (saved) message = '快速扑救'
     combo = award ? combo + 1 : 0
     if (award === 10) perfect++
     score += award
-    if (award) hitSound(false, jump)
+    if (award) hitSound(false, smashing)
     scoreboard()
     tip.textContent = message
     phase = 'return'
@@ -320,7 +370,7 @@
       shot = kind
       judge(position(progressAt(now)), now)
     }
-    else if (phase === 'ready' || phase === 'finished') {
+    else if (phase === 'ready' || phase === 'finished' || phase === 'interval') {
       enableAudio()
       reset()
       scoreboard()
@@ -500,24 +550,28 @@
     const progress = progressAt(now)
     if (armed && progress >= smashTime) judge(position(smashTime), now, true)
     let point = position(progress)
-    if (phase === 'incoming' && !power.disabled && progress > smashTime) {
+    if (!free && phase === 'incoming' && !power.disabled && progress > smashTime) {
       power.disabled = true
       tip.textContent = '改用普通挥拍，接住这球可保留杀球能量。'
     }
-    if (phase === 'incoming' && point.top > 440) judge(point, now)
+    if (phase === 'incoming' && point.top > 440) {
+      shot = 'normal'
+      judge(point, now)
+    }
     const elapsed = (now - started) / 1000
     const returning = phase === 'return'
     const incoming = phase === 'incoming'
-    const travel = returning ? clamp(elapsed / (smashing ? .47 : .94)) : 0
+    const slicing = free && returning && shot === 'slice' && award
+    const travel = returning ? clamp(elapsed / (smashing ? .47 : slicing ? .76 : .94)) : 0
     const active = incoming && aligned() && distance(point) <= 70
     const run = incoming ? ease(progress / .63) : 1
-    const chase = ease(travel / .82)
+    const chase = slicing ? ease((travel-.24)/.76) : ease(travel / .82)
     const farLane = opponentLane + (destination - opponentLane) * chase
     const nearLane = manual ? player : previousLane + (lane - previousLane) * run
     const farReach = returning ? ease((travel-.67)/.33)
       : incoming ? 1-ease(elapsed/.32) : phase === 'windup' ? ease(elapsed/.64) : 0
     stadium()
-    const depth = shot === 'clear' ? -19 : shot === 'drop' ? 21 : 0
+    const depth = shot === 'clear' ? -19 : shot === 'drop' || shot === 'slice' ? 21 : 0
     paint.save()
     paint.translate(0,depth*(returning ? chase : incoming ? 1-run : 0))
     athlete(false, middle + span*farLane + 118*.72,
@@ -538,7 +592,7 @@
     }
     paint.restore()
     const high = position(smashTime)
-    if (incoming && charge === required() && progress <= smashTime) {
+    if (incoming && (free || charge === required()) && progress <= smashTime) {
       paint.save()
       paint.shadowColor = gold
       paint.shadowBlur = 14
@@ -561,11 +615,20 @@
       point = {...impact}
       if (award) {
         const across = middle + destination*span - impact.left
-        point.left += across*travel
-        const arc = smashing ? 63 : shot === 'clear' ? 155 : shot === 'drop' ? 114 : 113
+        const bend = slicing ? -Math.sign(across)*span*.054 : 0
+        point.left += across*travel + bend*Math.sin(PI*travel)
+        const arc = slicing ? 123 : smashing ? 63 : shot === 'clear' ? 155 : shot === 'drop' ? 114 : 113
         const rise = (winner ? 212 : 135+depth)-impact.top
         point.top += rise*travel - arc*Math.sin(travel*PI)
-        point.angle = Math.atan2(rise-arc*PI*Math.cos(travel*PI),across)
+        point.angle = Math.atan2(rise-arc*PI*Math.cos(travel*PI),across+bend*PI*Math.cos(PI*travel))
+        if (slicing) {
+          const trail = []
+          for (let step = 0; step <= 12; step++) {
+            const fraction = Math.max(0,travel-step*.03)
+            trail.push([impact.left+across*fraction+bend*Math.sin(PI*fraction),impact.top+rise*fraction-arc*Math.sin(PI*fraction)])
+          }
+          line(trail,'#7beaffbb',4)
+        }
         if (smashing) {
           paint.save()
           paint.shadowBlur = 18
@@ -578,14 +641,15 @@
       } else point.top += 560*elapsed
       label = message
     } else if (incoming) label = armed ? '跳杀锁定' : !power.disabled ? '杀球就绪 · S' : active ? '挥拍！' : '准备接球'
-    else if (phase === 'finished') label = result || score + ' 分  ·  完美 ' + perfect + ' 次'
+    else if (phase === 'finished' || phase === 'interval') label = result || score + ' 分  ·  完美 ' + perfect + ' 次'
     else {
       if (phase === 'windup') label = '对手发球'
       point = {left:middle,top:135,angle:-1.1,scale:.45}
     }
     if (incoming && manual && !aligned() && (stage !== 5 || Math.max(mine,rival)<15)) label = ['← 左侧','↓ 中路','右侧 →'][Math.round(lane/.19)+1]
     else if (incoming && pace && !active && !armed && power.disabled) label = pace
-    if (phase !== 'finished') bird(point)
+    if (free && incoming && !armed) label = active ? '挥拍！' : '选择击球方式'
+    if (phase !== 'finished' && phase !== 'interval') bird(point)
     if (stage === 5 && phase === 'finished' && mine > rival) {
       paint.font = '70px sans-serif'
       paint.textAlign = 'center'
@@ -602,7 +666,7 @@
     }
     if (returning && travel >= 1) {
       const leader = Math.max(mine,rival)
-      const done = stage === 5 ? leader === 30 || (leader >= 21 && Math.abs(mine-rival)>=2)
+      const done = free ? leader >= 15 : stage === 5 ? leader === 30 || (leader >= 21 && Math.abs(mine-rival)>=2)
         : stage === 4 ? faults > 5 : stage === 3 ? leader >= 11 : ball >= (stage === 2 ? 15 : 10)
       if (done) finish()
       else serve()
@@ -620,7 +684,7 @@
   }
 
   document.querySelector('#smash').onclick = () => {
-    select(preferred())
+    select(new URLSearchParams(location.search).get('mode') === 'free' ? freeStage : preferred())
     game.showModal()
     fit()
     render()
@@ -651,6 +715,7 @@
     if (duel && !event.repeat && phase === 'incoming') {
       if (event.code === 'KeyW') swing('clear')
       if (event.code === 'KeyA') swing('drop')
+      if (free && event.code === 'KeyD') swing('slice')
     }
     if (event.code === 'KeyS' && !event.repeat) arm()
     if (event.code === 'Space') {
@@ -662,6 +727,7 @@
   moves.forEach(button => button.onclick = () => move(Number(button.dataset.move)))
   clearShot.onclick = () => { if (phase === 'incoming') swing('clear') }
   dropShot.onclick = () => { if (phase === 'incoming') swing('drop') }
+  sliceShot.onclick = () => { if (free && phase === 'incoming') swing('slice') }
   court.onpointerdown = () => swing()
   power.onclick = arm
   strike.onclick = () => swing()

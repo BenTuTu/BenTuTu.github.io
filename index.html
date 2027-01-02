@@ -95,6 +95,8 @@ body:has(dialog[open]){overflow:hidden}
 #levels button[aria-current=true],#actions button.selected{background:#155544;color:#90ffcc;box-shadow:inset 0 0 0 1px #62ffc2}
 #levels button:disabled{color:#849495;background:#111e23}
 #levels small{display:block;font-size:10px;color:#ffcf72}
+#match #levels button{padding:4px 0;min-width:0}
+#match #sliceShot{color:#91eaff;border:1px solid #64ddff66}
 #match [hidden]{display:none}
 #actions:not(:has(button:not([hidden]))){display:none}
 #match #tip{flex-basis:100%;min-height:3.5em;line-height:1.55}
@@ -148,7 +150,7 @@ body:has(dialog[open]){overflow:hidden}
 <div class="scores"><span>来球 <b id="round">1/10</b></span><span>得分 <b id="points">0</b></span><span>连击 <b id="combo">0</b></span><span>最高 <b id="best">0</b></span></div>
 <canvas id="court" aria-label="羽毛球场，点击任意位置挥拍"></canvas>
 <div id="stamina" hidden aria-label="体力"><div></div></div>
-<div id="actions"><button data-move="-1">← 左</button><button data-move="0">↓ 中</button><button data-move="1">右 →</button><button id="clearShot">高远 W</button><button id="dropShot">吊球 A</button></div>
+<div id="actions"><button data-move="-1">← 左</button><button data-move="0">↓ 中</button><button data-move="1">右 →</button><button id="clearShot">高远 W</button><button id="dropShot">吊球 A</button><button id="sliceShot" hidden>滑板 D</button></div>
 <footer><p id="tip" aria-live="polite">球头进绿环时点击球场或按空格挥拍。连续接到两球后，点杀球或按 S 跳杀。</p><button id="strike" autofocus>开始挑战</button><button id="power" disabled>杀球 0/2</button><button id="next" hidden>下一关 →</button></footer>
 </dialog>
 <script>
@@ -271,7 +273,7 @@ new ResizeObserver(resize).observe(scene)
 resize()
 requestAnimationFrame(frame)
 </script>
-<script src="smash.js?v=arena1"></script>
+<script src="smash.js?v=free1"></script>
 <script>
 if(new URLSearchParams(location.search).get('game')==='rally'){
   document.querySelector('#smash').click()
